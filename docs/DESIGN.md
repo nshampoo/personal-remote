@@ -63,7 +63,22 @@ Setup checklist:
 - Give the Fire TV a fixed IP with a DHCP reservation on the router, so the remote always finds it.
 - Approve the first ADB connection on screen, with "always allow".
 
-Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged into one account. See Known risks.
+Spotify on Fire TV: the TV's Spotify app holds both accounts and has a "Who's listening?" picker (avatar, top right).
+
+### Spotify switching (proposed)
+
+Spike on the real TV, 2026-12-06: the picker always lists the current account first with focus on it. So Right, then OK, always switches to the other person. The app's UI is a web view, so we can't read it; we drive it with key presses.
+
+Proposal: one "Switch Spotify" button in the TV row. It runs, over ADB:
+1. Force-stop and relaunch Spotify, so we always start from its home screen.
+2. Wait for it to load (about 5 s).
+3. Up, Up, Right x4 (to the avatar), OK, Right, OK.
+
+About 10 s in all, with a "Switching..." label while it runs. It is a toggle, not "Shampoe" and "Isabel" buttons, because we can't tell who is signed in. No tokens, no Spotify developer app, no new dependency.
+
+Risks: a Spotify app update that moves the avatar breaks it (we'd see it and adjust the key sequence). If it's not reliable enough, per-person buttons could check who is current by comparing a TV screenshot of the avatar.
+
+Rejected: the Spotify Web API. It needs OAuth tokens for both accounts stored on the phone and a Premium-owned developer app, and it moves playback between devices rather than switching the TV app's account.
 
 ## Data sources
 
@@ -99,12 +114,12 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Known risks
 
-- **Spotify switching.** The Web API only controls devices registered to the account making the call. If the TV's Spotify app is logged into one account, the other account may not see it. Each person needs their own OAuth token, and only Premium accounts can control playback. Since Feb 2026 a Development Mode app needs a Premium owner and allows up to 5 users, which is enough for two. Needs a spike on the real TV before we build on it.
+- **Spotify switching.** Depends on the TV Spotify app's layout staying the same. See Spotify switching above.
 - **AC control.** Window units and mini-splits usually only speak infrared. Our phone has no IR blaster, so this needs a Wi-Fi IR bridge (Broadlink RM4 mini, about $30) or a smart AC's cloud API.
 
 ## Phased plan
 
-0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
+0. Gather facts: phone, TV, AC models (phone and TV done). Spotify switching spike done.
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
 2. Info panels: subway arrivals, 1/2/3 alerts, Citi Bike docks, and Wi-Fi QR (done). All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
@@ -114,6 +129,8 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: TV keys go to the Fire TV remote's input device ("Amazon Fire TV Remote", found by name), not the IR receiver. The IR receiver's keylayout has no Home or OK; the remote's keylayout (`Vendor_0171_Product_0414.kl`) has every button. OK is code 96.
+- 2026-12-06: Factory reset is on hold until Isabel can enter the phone's PIN.
 - 2026-12-06: TV keys sent as raw IR receiver events (`sendevent` on `/dev/input/event0`) instead of `input keyevent`. `input` starts a Java process and took 2.3 to 3.7 s per press on the TV; raw events take about 0.45 s. Power is the remote's own power key now.
 - 2026-12-06: Kiosk code in place (device owner, lock task, persistent home, no keyguard or status bar, stay awake on charger). Activates after the factory reset and `dpm set-device-owner`. Debug builds are `testOnly` so device owner can be removed without a reset. Escape hatch: long-press the clock.
 - 2026-12-06: Both Spotify accounts are signed in on the TV's Spotify app (it supports multiple accounts).
@@ -137,7 +154,8 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Open decisions
 
-- When to factory reset the phone (needed for device owner mode).
+- When to factory reset the phone (needed for device owner mode). Needs Isabel's PIN.
+- Spotify: approve the one-button toggle above.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
 - Govee model, and whether it supports LAN control or needs the cloud API (a key stored outside git).
