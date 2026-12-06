@@ -48,8 +48,8 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
     var sending by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf<String?>("Checking the lights...") }
     val scope = rememberCoroutineScope()
-    // Where the slider is. Sent one at a time; values passed while a send is in flight are
-    // skipped, so dragging sends roughly every 2 s and the last one always lands.
+    // Where the slider is, in 10% steps. Sent one at a time; steps passed while a send is in
+    // flight are skipped, and the last one always lands.
     val brightnessTarget = remember { MutableStateFlow<Int?>(null) }
     LaunchedEffect(Unit) {
         brightnessTarget.filterNotNull().collect { b ->
@@ -107,7 +107,8 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
                 state = state.copy(brightness = b)
                 brightnessTarget.value = b
             },
-            valueRange = 1f..100f,
+            valueRange = 10f..100f,
+            steps = 8,
             colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Card),
         )
 

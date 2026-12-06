@@ -87,7 +87,7 @@ H6199 (DreamView T1), "Main Room TV" in the Govee app. No LAN Control option on 
 
 What the API offers for this strip: power, brightness, RGB color, white temperature (2000 to 9000 K), 240 scenes, music modes, DIY scenes. DreamView (match the TV picture) is listed but the API refuses it ("does not has DreamView"), so it's left out.
 
-The Govee button opens a panel: On/Off, a brightness slider, color swatches (two whites and eight colors), and a few scenes (Movie, Sunset, Aurora, Fire, Starry Sky, Deep sea, Candlelight, Rainbow, Christmas). It reads the strip's state when it opens and lights the matching buttons. Scene IDs are hard-coded from the API's scene list. The slider sends while you drag: one request at a time, skipping values passed during a send, so it updates about every 2 s and the value you let go on always lands.
+The Govee button opens a panel: On/Off, a brightness slider in 10% steps, color swatches (two whites and eight colors), and a few scenes (Movie, Sunset, Aurora, Fire, Starry Sky, Deep sea, Candlelight, Rainbow, Christmas). It reads the strip's state when it opens and lights the matching buttons. Scene IDs are hard-coded from the API's scene list. The slider sends while you drag, only when it crosses a 10% step: one request at a time, skipping steps passed during a send, and the step you let go on always lands.
 
 ## Data sources
 
@@ -138,7 +138,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
-- 2026-12-06: Govee brightness is a slider that sends live while dragging (one request in flight, latest value wins).
+- 2026-12-06: Govee brightness is a slider that snaps to 10% steps and sends live while dragging (one request in flight, latest step wins).
 - 2026-12-06: Govee H6199 controlled through Govee's cloud API (no LAN Control on this model). Key in `local.properties`. Panel with power, brightness, colors, and scenes.
 - 2026-12-06: Spotify switch built as two sides that act like a switch, with a "?" when unknown (over an hour since the last switch, or it failed). Reads who is on from a TV screenshot of the picker. Tested both directions from the phone.
 - 2026-12-06: TV keys go to the Fire TV remote's input device ("Amazon Fire TV Remote", found by name), not the IR receiver. The IR receiver's keylayout has no Home or OK; the remote's keylayout (`Vendor_0171_Product_0414.kl`) has every button. OK is code 96.
