@@ -22,5 +22,6 @@ class GoveeTest {
     fun sceneAndBrightness() {
         assertEquals("""{"id":168,"paramId":150}""", Govee.scene(Govee.SCENES[0]).value)
         assertEquals("100", Govee.brightness(140).value)
+        assertEquals(GoveeCommand("devices.capabilities.dynamic_scene", "snapshot", "4706331"), Govee.snapshot(Govee.MATCH_TV_SNAPSHOT))
     }
 }

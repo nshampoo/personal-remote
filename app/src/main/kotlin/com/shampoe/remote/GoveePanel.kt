@@ -99,6 +99,10 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
             }
         }
 
+        Choice("Match TV", state.scene == MATCH_TV, Modifier.fillMaxWidth().background(Card, RoundedCornerShape(12.dp))) {
+            send(Govee.snapshot(Govee.MATCH_TV_SNAPSHOT), state.copy(on = true, scene = MATCH_TV, rgb = null, kelvin = null))
+        }
+
         Label("Brightness ${state.brightness?.let { "$it%" } ?: ""}")
         Slider(
             value = (state.brightness ?: 50).toFloat(),
@@ -137,6 +141,8 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
         message?.let { Text(it, color = AlertText, fontSize = 15.sp) }
     }
 }
+
+private const val MATCH_TV = "Match TV"
 
 private fun isLit(state: GoveeState, c: GoveeColor) =
     state.scene == null && if (c.kelvin != null) state.kelvin == c.kelvin else state.kelvin == null && state.rgb == c.rgb

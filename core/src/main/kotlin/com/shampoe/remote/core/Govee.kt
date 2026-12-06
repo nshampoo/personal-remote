@@ -12,6 +12,10 @@ object Govee {
     const val SKU = "H6199"
     const val DEVICE = "CB:8F:C4:36:39:34:48:20"
 
+    // The API can't turn on camera mode (DreamView) for this strip, so "Match TV" recalls a
+    // snapshot saved in the Govee app while camera mode was on. ID from the API's device list.
+    const val MATCH_TV_SNAPSHOT = 4706331
+
     // Whites use color temperature; rgb is only for drawing their swatch.
     val COLORS = listOf(
         GoveeColor("Warm", 0xFFD8A6, kelvin = 2700),
@@ -50,6 +54,8 @@ object Govee {
 
     fun scene(s: GoveeScene) =
         GoveeCommand("devices.capabilities.dynamic_scene", "lightScene", """{"id":${s.id},"paramId":${s.paramId}}""")
+
+    fun snapshot(id: Int) = GoveeCommand("devices.capabilities.dynamic_scene", "snapshot", id.toString())
 
     private const val TARGET = """"sku":"$SKU","device":"$DEVICE""""
 

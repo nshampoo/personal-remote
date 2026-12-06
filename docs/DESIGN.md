@@ -85,9 +85,9 @@ Rejected: the Spotify Web API. It needs OAuth tokens for both accounts on the ph
 
 H6199 (DreamView T1), "Main Room TV" in the Govee app. No LAN Control option on this model, and it ignores LAN scans, so we use Govee's cloud API (`openapi.api.govee.com`, free key, 10,000 calls a day). The key lives in the gitignored `local.properties` as `govee.apiKey` and is built into the APK, never into git. Each command takes about 1.6 to 1.9 s round trip.
 
-What the API offers for this strip: power, brightness, RGB color, white temperature (2000 to 9000 K), 240 scenes, music modes, DIY scenes. DreamView (match the TV picture) is listed but the API refuses it ("does not has DreamView"), so it's left out.
+What the API offers for this strip: power, brightness, RGB color, white temperature (2000 to 9000 K), 240 scenes, music modes, DIY scenes. DreamView (match the TV picture) is listed but the API refuses it ("does not has DreamView"), a known Govee API bug for this model. Workaround: camera mode was saved as a snapshot ("Movie mode") in the Govee app, and the panel's "Match TV" button recalls that snapshot. Any look saved as a snapshot can get a button the same way.
 
-The Govee button opens a panel: On/Off, a brightness slider in 10% steps, color swatches (two whites and eight colors), and a few scenes (Movie, Sunset, Aurora, Fire, Starry Sky, Deep sea, Candlelight, Rainbow, Christmas). It reads the strip's state when it opens and lights the matching buttons. Scene IDs are hard-coded from the API's scene list. The slider sends while you drag, only when it crosses a 10% step: one request at a time, skipping steps passed during a send, and the step you let go on always lands.
+The Govee button opens a panel: On/Off, Match TV, a brightness slider in 10% steps, color swatches (two whites and eight colors), and a few scenes (Movie, Sunset, Aurora, Fire, Starry Sky, Deep sea, Candlelight, Rainbow, Christmas). It reads the strip's state when it opens and lights the matching buttons. Scene IDs are hard-coded from the API's scene list. The slider sends while you drag, only when it crosses a 10% step: one request at a time, skipping steps passed during a send, and the step you let go on always lands.
 
 ## Data sources
 
@@ -138,6 +138,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: Match TV button recalls a Govee snapshot of camera mode, since the API's DreamView switch fails on the H6199.
 - 2026-12-06: Govee brightness is a slider that snaps to 10% steps and sends live while dragging (one request in flight, latest step wins).
 - 2026-12-06: Govee H6199 controlled through Govee's cloud API (no LAN Control on this model). Key in `local.properties`. Panel with power, brightness, colors, and scenes.
 - 2026-12-06: Spotify switch built as two sides that act like a switch, with a "?" when unknown (over an hour since the last switch, or it failed). Reads who is on from a TV screenshot of the picker. Tested both directions from the phone.
