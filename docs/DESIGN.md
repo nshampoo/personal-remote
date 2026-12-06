@@ -48,6 +48,14 @@ Battery: a phone on a charger 24/7 can swell its battery. Use a charge limit if 
 
 Fire TV models that run Fire OS are Android underneath and accept ADB over the network (Developer options, ADB debugging, port 5555, approve the Mac or phone once). Over ADB we can send any remote key, launch apps like Spotify, and use HDMI-CEC to turn the TV on and off. Some 2025 models (for example Fire TV Stick 4K Select) run Vega OS, which is Linux-based, and ADB may not work. Need the exact model.
 
+Setup checklist:
+- Unlock Developer options (on newer Fire OS: Settings > My Fire TV > About, click the device name 7 times), then turn on ADB debugging.
+- Give the Fire TV a fixed IP with a DHCP reservation on the router, so the remote always finds it.
+- Turn on HDMI-CEC on both the Fire TV and the TV (the TV may call it Anynet+, SimpLink, Bravia Sync, etc.).
+- Approve the first ADB connection on screen, with "always allow".
+
+To verify early: TV volume over CEC (may only change Fire TV volume), whether ADB stays reachable after the Fire TV sleeps, and whether the Spotify app is still supported on this model.
+
 Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged into one account. See Known risks.
 
 ## Feature ideas
