@@ -11,6 +11,8 @@ object Places {
     // Reserve this IP for the TV on the router so it never changes.
     const val TV_HOST = "192.168.1.189"
     const val TV_PORT = 5555
+    // The TV's built-in IR receiver. Present from boot, so its event number stays put.
+    const val TV_INPUT_DEVICE = "/dev/input/event0"
     val TV_APPS = listOf(
         TvApp("Spotify", "com.spotify.tv.android/.SpotifyTVActivity"),
         TvApp("Netflix", "com.netflix.ninja/.MainActivity"),

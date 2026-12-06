@@ -116,7 +116,7 @@ fun RemoteScreen(tv: TvController) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle("TV")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RemoteButton("Power", Modifier.weight(1f), PowerRed) { send { tv.togglePower() } }
+                RemoteButton("Power", Modifier.weight(1f), PowerRed) { key(TvKey.Power) }
                 RemoteButton("Vol -", Modifier.weight(1f)) { key(TvKey.VolumeDown) }
                 RemoteButton("Vol +", Modifier.weight(1f)) { key(TvKey.VolumeUp) }
                 GoveeKey(Modifier.weight(1f), govee)
@@ -132,7 +132,7 @@ fun RemoteScreen(tv: TvController) {
         Overlay.Alerts -> AlertsOverlay(ourAlerts, onClose = { overlay = null })
         Overlay.Remote -> TvRemote(
             onKey = ::key,
-            onPower = { send { tv.togglePower() } },
+            onPower = { key(TvKey.Power) },
             onApp = { app -> send { tv.run(TvCommands.launch(app)) } },
             onGovee = govee,
             error = tvMessage,

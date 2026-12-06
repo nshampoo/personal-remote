@@ -1,7 +1,6 @@
 package com.shampoe.remote
 
 import com.shampoe.remote.core.Places
-import com.shampoe.remote.core.TvCommands
 import dadb.AdbKeyPair
 import dadb.Dadb
 import kotlinx.coroutines.Dispatchers
@@ -34,9 +33,5 @@ class TvController(private val keyDir: File) {
             connection = null
             connect().shell(command).output
         }
-    }
-
-    suspend fun togglePower() {
-        run(TvCommands.powerToggle(run(TvCommands.POWER_STATE)))
     }
 }

@@ -5,15 +5,15 @@ import kotlin.test.assertEquals
 
 class TvAndWifiTest {
     @Test
-    fun powerToggleSendsOpposite() {
-        assertEquals("input keyevent KEYCODE_SLEEP", TvCommands.powerToggle("  mWakefulness=Awake\n"))
-        assertEquals("input keyevent KEYCODE_WAKEUP", TvCommands.powerToggle("  mWakefulness=Asleep\n"))
-        assertEquals("input keyevent KEYCODE_WAKEUP", TvCommands.powerToggle("  mWakefulness=Dozing\n"))
+    fun keySendsDownAndUpWithSyncs() {
+        assertEquals(
+            "sendevent /dev/x 1 115 1; sendevent /dev/x 0 0 0; sendevent /dev/x 1 115 0; sendevent /dev/x 0 0 0",
+            TvCommands.key(TvKey.VolumeUp, "/dev/x"),
+        )
     }
 
     @Test
-    fun keyAndLaunch() {
-        assertEquals("input keyevent KEYCODE_VOLUME_UP", TvCommands.key(TvKey.VolumeUp))
+    fun launch() {
         assertEquals("am start -n a.b/.Main", TvCommands.launch(TvApp("A", "a.b/.Main")))
     }
 
