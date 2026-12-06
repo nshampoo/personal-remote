@@ -58,7 +58,7 @@ private const val OFFLINE = "Can't reach the internet"
 private const val SPOTIFY_FAILED = "Couldn't switch Spotify. Try again, or use the TV remote."
 private const val TV_UNREACHABLE = "Can't reach the TV. If it shows a prompt, choose Always allow."
 
-private enum class Overlay { Wifi, Alerts, Remote }
+private enum class Overlay { Wifi, Alerts, Remote, Govee }
 
 @Composable
 fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
@@ -108,7 +108,8 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
         }
     }
     fun key(k: TvKey) = send { tv.key(k) }
-    val govee = { tvMessage = GOVEE_NOT_READY }
+    val goveeClient = remember { GoveeClient() }
+    val govee = { if (goveeClient.configured) overlay = Overlay.Govee else tvMessage = GOVEE_NOT_READY }
 
     val nowSeconds = nowMillis / 1000
     val spotifyKnown = SpotifySwitch.known(spotifyLast, spotifyAt, nowSeconds)
@@ -156,6 +157,7 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
     when (overlay) {
         Overlay.Wifi -> WifiQrOverlay(onClose = { overlay = null })
         Overlay.Alerts -> AlertsOverlay(ourAlerts, onClose = { overlay = null })
+        Overlay.Govee -> GoveePanel(goveeClient, onClose = { overlay = null })
         Overlay.Remote -> TvRemote(
             onKey = ::key,
             onPower = { key(TvKey.Power) },

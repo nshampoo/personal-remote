@@ -81,6 +81,14 @@ Risks: a Spotify update that moves the avatar or restyles the picker breaks it. 
 
 Rejected: the Spotify Web API. It needs OAuth tokens for both accounts on the phone and a Premium-owned developer app, and it moves playback between devices rather than switching the TV app's account.
 
+## Govee TV backlight
+
+H6199 (DreamView T1), "Main Room TV" in the Govee app. No LAN Control option on this model, and it ignores LAN scans, so we use Govee's cloud API (`openapi.api.govee.com`, free key, 10,000 calls a day). The key lives in the gitignored `local.properties` as `govee.apiKey` and is built into the APK, never into git. Each command takes about 1.6 to 1.9 s round trip.
+
+What the API offers for this strip: power, brightness, RGB color, white temperature (2000 to 9000 K), 240 scenes, music modes, DIY scenes. DreamView (match the TV picture) is listed but the API refuses it ("does not has DreamView"), so it's left out.
+
+The Govee button opens a panel: On/Off, brightness steps, color swatches (two whites and eight colors), and a few scenes (Movie, Sunset, Aurora, Fire, Starry Sky, Deep sea, Candlelight, Rainbow, Christmas). It reads the strip's state when it opens and lights the matching buttons. Scene IDs are hard-coded from the API's scene list.
+
 ## Data sources
 
 | What | Source | Details |
@@ -130,6 +138,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: Govee H6199 controlled through Govee's cloud API (no LAN Control on this model). Key in `local.properties`. Panel with power, brightness, colors, and scenes.
 - 2026-12-06: Spotify switch built as two sides that act like a switch, with a "?" when unknown (over an hour since the last switch, or it failed). Reads who is on from a TV screenshot of the picker. Tested both directions from the phone.
 - 2026-12-06: TV keys go to the Fire TV remote's input device ("Amazon Fire TV Remote", found by name), not the IR receiver. The IR receiver's keylayout has no Home or OK; the remote's keylayout (`Vendor_0171_Product_0414.kl`) has every button. OK is code 96.
 - 2026-12-06: Factory reset is on hold until Isabel can enter the phone's PIN.
@@ -137,7 +146,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - 2026-12-06: Kiosk code in place (device owner, lock task, persistent home, no keyguard or status bar, stay awake on charger). Activates after the factory reset and `dpm set-device-owner`. Debug builds are `testOnly` so device owner can be removed without a reset. Escape hatch: long-press the clock.
 - 2026-12-06: Both Spotify accounts are signed in on the TV's Spotify app (it supports multiple accounts).
 - 2026-12-06: Phone paired with the TV (ADB key approved with Always allow). TV buttons confirmed working from the phone.
-- 2026-12-06: Full-screen TV remote: D-pad with OK, back, home, menu, rewind, play/pause, fast forward, volume rocker, mute, power, and brand-colored app keys. Icons are drawn in code, no icon library. Subway alerts collapsed into a badge that opens a list. Govee button is a placeholder with a red cross until Govee control is built.
+- 2026-12-06: Full-screen TV remote: D-pad with OK, back, home, menu, rewind, play/pause, fast forward, volume rocker, mute, power, and brand-colored app keys. Icons are drawn in code, no icon library. Subway alerts collapsed into a badge that opens a list. Govee button was a placeholder with a red cross until Govee control was built.
 - 2026-12-06: Added `zxing-core` 3.5.4 for the Wi-Fi QR and `dadb` 2.0.0 for ADB from the phone. Wi-Fi name and password come from the gitignored `local.properties` (`wifi.ssid`, `wifi.password`) and are baked into the APK, never into git.
 - 2026-12-06: Phone on Wi-Fi, time zone set to New York. Subway, alerts, Citi Bike, and the Wi-Fi QR verified live on the phone. Layout compacted to fit one screen.
 - 2026-12-06: First TV buttons: power toggle, volume, mute, app launchers, play, home, back. `dadb` verified against the TV from the Mac.
@@ -159,6 +168,5 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - When to factory reset the phone (needed for device owner mode). Needs Isabel's PIN.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
-- Govee model, and whether it supports LAN control or needs the cloud API (a key stored outside git).
 - Buzzer: intercom model, and what hardware can safely connect to it.
 - Direct vs Hub, and whether an always-on box is worth buying.

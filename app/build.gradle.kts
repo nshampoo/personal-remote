@@ -26,6 +26,7 @@ android {
         versionName = "0.1"
         buildConfigField("String", "WIFI_SSID", javaString(localProps.getProperty("wifi.ssid", "")))
         buildConfigField("String", "WIFI_PASSWORD", javaString(localProps.getProperty("wifi.password", "")))
+        buildConfigField("String", "GOVEE_API_KEY", javaString(localProps.getProperty("govee.apiKey", "")))
     }
 
     buildFeatures {

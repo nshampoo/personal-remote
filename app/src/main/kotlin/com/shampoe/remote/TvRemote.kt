@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -158,18 +157,11 @@ private fun AppKey(app: TvApp, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-// Placeholder until Govee control is built: dimmed, with a red cross badge.
 @Composable
 fun GoveeKey(modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier) {
-        Pressable(RoundedCornerShape(14.dp), Key, onClick, Modifier.fillMaxWidth().height(46.dp)) {
-            Text("Govee", color = Dim, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
-        Box(
-            Modifier.align(Alignment.TopEnd).offset(6.dp, (-6).dp).size(20.dp).clip(CircleShape).background(PowerRed),
-            contentAlignment = Alignment.Center,
-        ) { GlyphIcon(Glyph.Cross, Color.White, 14.dp) }
+    Pressable(RoundedCornerShape(14.dp), Key, onClick, modifier.height(46.dp)) {
+        Text("Govee", color = KeyText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
-const val GOVEE_NOT_READY = "Govee lights aren't set up yet."
+const val GOVEE_NOT_READY = "Govee isn't set up: add govee.apiKey to local.properties and rebuild."

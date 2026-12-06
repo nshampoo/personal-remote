@@ -14,11 +14,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:assembleDebug  # build the APK
 ```
 
-For the guest Wi-Fi QR, add to `local.properties` (gitignored):
+For the guest Wi-Fi QR and the Govee lights, add to `local.properties` (gitignored):
 
 ```
 wifi.ssid=YourNetwork
 wifi.password=YourPassword
+govee.apiKey=KeyFromGoveeHomeApp
 ```
 
 ## Deploy
@@ -41,7 +42,7 @@ Long-press the clock to step out of kiosk mode. To remove it completely: `adb sh
 
 | Path | What |
 | --- | --- |
-| `core/` | Pure Kotlin: MTA protobuf decoder, arrivals, alerts, Citi Bike counts, TV commands, Spotify account switch, Wi-Fi QR payload, place IDs. Unit tested. |
+| `core/` | Pure Kotlin: MTA protobuf decoder, arrivals, alerts, Citi Bike counts, TV commands, Spotify account switch, Govee commands, Wi-Fi QR payload, place IDs. Unit tested. |
 | `app/` | Android app: Compose UI, network fetches, TV control over ADB (`dadb`) |
 | `docs/DESIGN.md` | Goal, options, phased plan, decisions |
 | `docs/UX.md` | Visual design: themes, tokens, screens, components |
