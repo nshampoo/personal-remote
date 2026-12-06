@@ -8,6 +8,16 @@ object Places {
     const val SUBWAY_STATION = "123"
     val SUBWAY_ROUTES = setOf("1", "2", "3")
 
+    // Reserve this IP for the TV on the router so it never changes.
+    const val TV_HOST = "192.168.1.189"
+    const val TV_PORT = 5555
+    val TV_APPS = listOf(
+        TvApp("Spotify", "com.spotify.tv.android/.SpotifyTVActivity"),
+        TvApp("Netflix", "com.netflix.ninja/.MainActivity"),
+        TvApp("YouTube", "com.amazon.firetv.youtube/dev.cobalt.app.MainActivity"),
+        TvApp("Hulu", "com.hulu.plus/.SplashActivity"),
+    )
+
     const val BIKE_STATUS = "https://gbfs.citibikenyc.com/gbfs/en/station_status.json"
     val BIKE_STATIONS = listOf(
         BikeStation("66dd4d70-0aca-11e7-82f6-3863bb44ef7c", "Riverside & 72"),
