@@ -1,6 +1,8 @@
 package com.shampoe.remote
 
 import com.shampoe.remote.core.Places
+import com.shampoe.remote.core.TvCommands
+import com.shampoe.remote.core.TvKey
 import dadb.AdbKeyPair
 import dadb.Dadb
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +14,7 @@ import java.io.File
 class TvController(private val keyDir: File) {
     private val serial = Dispatchers.IO.limitedParallelism(1)
     private var connection: Dadb? = null
+    private var remoteDevice: String? = null
 
     private fun keyPair(): AdbKeyPair {
         val private = File(keyDir, "adbkey")
@@ -33,5 +36,12 @@ class TvController(private val keyDir: File) {
             connection = null
             connect().shell(command).output
         }
+    }
+
+    suspend fun key(key: TvKey) {
+        val device = remoteDevice
+            ?: run(TvCommands.FIND_REMOTE).trim().lines().firstOrNull { it.isNotBlank() }
+                .let { it ?: Places.TV_INPUT_FALLBACK }.also { remoteDevice = it }
+        run(TvCommands.key(key, device))
     }
 }

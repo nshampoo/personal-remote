@@ -98,7 +98,7 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
             tvMessage = runCatching { action() }.exceptionOrNull()?.let { TV_UNREACHABLE }
         }
     }
-    fun key(k: TvKey) = send { tv.run(TvCommands.key(k)) }
+    fun key(k: TvKey) = send { tv.key(k) }
     val govee = { tvMessage = GOVEE_NOT_READY }
 
     val nowSeconds = nowMillis / 1000
