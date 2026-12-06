@@ -79,6 +79,7 @@ Short term:
 - 1/2/3 service alerts: a small notice on the subway panel when something affects our trains.
 - Guest Wi-Fi QR code button.
 - Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`.
+- TV app grid: every TV app as a tile on the phone, one tap to switch. The list comes from the TV over ADB (apps with a `LEANBACK_LAUNCHER` activity), favorites pinned first, the current app highlighted. Each tile can have a search action that opens search and hands off to the phone keyboard.
 - Now playing widget. First try `dumpsys media_session` over ADB, which could cover Netflix and YouTube as well as Spotify with no tokens. Fall back to the Spotify Web API.
 - Downtown 1/2/3 arrivals at 72 St.
 - Bikes, e-bikes, and open docks at the two nearby Citi Bike stations.
@@ -104,7 +105,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
 2. Info panels: subway arrivals and Citi Bike docks (done), alerts and Wi-Fi QR (next). All read-only public data, no device control, a good first win.
-3. Fire TV over ADB: power, inputs, launch Spotify, type from phone, now playing.
+3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
 4. Spotify per-person buttons.
 5. AC control (IR or bridge).
 6. Scenes, idle screen, polish. Revisit hub vs direct.
@@ -120,7 +121,8 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - 2026-12-06: Stack approved: Kotlin + Compose native app. Android Studio installed.
 - 2026-12-06: Hand-wrote the protobuf decoder instead of adding a library. Only a handful of GTFS-realtime fields are needed.
 - 2026-12-06: Phase 1 app built and installed on the phone. Subway decoding verified against the live feed. Phone still needs to join Wi-Fi.
-- 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed.
+- 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed. About 20 streaming apps in all (Netflix, Hulu, Disney+, Max, Peacock, Paramount+, Apple TV, YouTube, Twitch, Tubi, MLB, NBA, NFL, Fubo, and others).
+- 2026-12-06: TV app grid on the remote is a short term feature.
 
 ## Open decisions
 
