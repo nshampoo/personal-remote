@@ -87,7 +87,7 @@ fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () 
         )
 }
 
-private const val TAP_MILLIS = 35L
+private const val TAP_MILLIS = 70L
 
 // A category-colored card with a faint circle in one corner for depth.
 @Composable

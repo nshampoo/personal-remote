@@ -134,7 +134,7 @@ Parked ideas: scenes, lights and plugs, idle clock and weather, leave-now countd
 
 ## Decided
 
-- 2026-12-06: Taps buzz the phone's motor directly for 35 ms on touch-down (`Vibrator`, `VIBRATE` permission). `performHapticFeedback` never reached the motor on this phone, and the motor has no strength control, so length is the only knob.
+- 2026-12-06: Taps buzz the phone's motor directly for 70 ms on touch-down (35 ms was too faint) (`Vibrator`, `VIBRATE` permission). `performHapticFeedback` never reached the motor on this phone, and the motor has no strength control, so length is the only knob.
 - 2026-12-06: TV keys are written as raw input events in one `printf` to the remote's input device, replacing `sendevent` (one process per event). A press takes about 0.1 s instead of 0.45 s. Volume keys send 5 presses (the TV's volume is 0 to 100, 1 per press), so +5 takes 0.1 s instead of 1.8 s. The phone's volume buttons control TV volume while the app is in front. Spotify picker keys keep a 0.4 s gap, since its UI is a web view.
 - 2026-12-06: TV app list is hard-coded from the TV's LEANBACK_LAUNCHER activities (22 apps, system ones like AirPlay left out) rather than read live over ADB. It rarely changes, and favorites and brand colors are picked by hand anyway.
 - 2026-12-06: App restyled to the Candy design in docs/UX.md. Tokens in `Theme.kt`, shared tiles, keys, and sheets in `Ui.kt`.
