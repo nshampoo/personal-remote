@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -16,14 +17,17 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class Glyph { Power, PlayPause, Rewind, FastForward, Home, Back, Menu, Mute, Up, Down, Left, Right, Plus, Minus, Cross }
+enum class Glyph {
+    Power, PlayPause, Rewind, FastForward, Home, Back, Menu, Mute, Up, Down, Left, Right, Plus, Minus, Cross,
+    Bulb, Qr, Alert, Bolt, Tv, Grid,
+}
 
 // Simple drawn icons so the remote needs no icon library.
 @Composable
-fun GlyphIcon(glyph: Glyph, color: Color, size: Dp = 26.dp) {
+fun GlyphIcon(glyph: Glyph, color: Color, size: Dp = 24.dp) {
     Canvas(Modifier.size(size)) {
         val w = this.size.width
-        val stroke = Stroke(width = w * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
             drawLine(color, Offset(x1 * w, y1 * w), Offset(x2 * w, y2 * w), stroke.width, StrokeCap.Round)
         fun triangle(vararg p: Float) = drawPath(path(*p), color)
@@ -75,6 +79,33 @@ fun GlyphIcon(glyph: Glyph, color: Color, size: Dp = 26.dp) {
             Glyph.Cross -> {
                 line(0.25f, 0.25f, 0.75f, 0.75f)
                 line(0.75f, 0.25f, 0.25f, 0.75f)
+            }
+            Glyph.Bulb -> {
+                drawArc(color, 135f, 270f, false, Offset(w * 0.25f, w * 0.13f), Size(w * 0.5f, w * 0.5f), style = stroke)
+                drawPath(path(0.323f, 0.553f, 0.4f, 0.7f, 0.6f, 0.7f, 0.677f, 0.553f), color, style = stroke)
+                line(0.42f, 0.86f, 0.58f, 0.86f)
+            }
+            Glyph.Qr -> {
+                for ((x, y) in listOf(0.12f to 0.12f, 0.58f to 0.12f, 0.12f to 0.58f)) {
+                    drawRect(color, Offset(x * w, y * w), Size(w * 0.3f, w * 0.3f), style = stroke)
+                }
+                drawRect(color, Offset(0.6f * w, 0.6f * w), Size(w * 0.12f, w * 0.12f))
+                drawRect(color, Offset(0.78f * w, 0.78f * w), Size(w * 0.12f, w * 0.12f))
+            }
+            Glyph.Alert -> {
+                drawPath(path(0.5f, 0.12f, 0.92f, 0.86f, 0.08f, 0.86f).apply { close() }, color, style = stroke)
+                line(0.5f, 0.4f, 0.5f, 0.6f)
+                drawCircle(color, w * 0.05f, Offset(0.5f * w, 0.73f * w))
+            }
+            Glyph.Bolt -> triangle(0.54f, 0.06f, 0.16f, 0.58f, 0.46f, 0.58f, 0.42f, 0.94f, 0.8f, 0.42f, 0.5f, 0.42f)
+            Glyph.Tv -> {
+                drawRoundRect(color, Offset(0.08f * w, 0.2f * w), Size(0.84f * w, 0.54f * w), CornerRadius(0.12f * w), style = stroke)
+                line(0.33f, 0.88f, 0.67f, 0.88f)
+            }
+            Glyph.Grid -> {
+                for ((x, y) in listOf(0.12f to 0.12f, 0.58f to 0.12f, 0.12f to 0.58f, 0.58f to 0.58f)) {
+                    drawRoundRect(color, Offset(x * w, y * w), Size(w * 0.3f, w * 0.3f), CornerRadius(0.08f * w), style = stroke)
+                }
             }
         }
     }

@@ -103,6 +103,7 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 ## Decided
 
+- 2026-12-06: Candy UI built in the app: tab bar (Home, Remote, Apps), back to Home after 60 s idle, alerts and lights as sheets, full-screen green Wi-Fi. The Spotify switch takes the now-playing tile's spot on Home until now playing exists. Not built yet: Type on TV, now playing, the app list read from the TV (and its "On TV" ring), night mode. System font until the font is picked. Sheets close by swiping the grabber strip, since the content scrolls.
 - 2026-12-06: Bottom tab bar with Home, Remote, Apps. Overlays for alerts, Wi-Fi, now playing, typing, and TV lights.
 - 2026-12-06: Lights are a button on the Remote, not a tab. There is one set (behind the TV), so they belong with the TV. Revisit if more lights are added.
 - 2026-12-06: Each category has one color across the app.

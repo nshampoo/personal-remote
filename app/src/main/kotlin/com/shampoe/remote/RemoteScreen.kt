@@ -1,23 +1,22 @@
 package com.shampoe.remote
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -42,23 +40,43 @@ import com.shampoe.remote.core.Dock
 import com.shampoe.remote.core.Places
 import com.shampoe.remote.core.SpotifySwitch
 import com.shampoe.remote.core.SpotifyUser
+import com.shampoe.remote.core.TvApp
 import com.shampoe.remote.core.TvCommands
 import com.shampoe.remote.core.TvKey
-import com.shampoe.remote.core.minutesAway
-import com.shampoe.remote.core.plainAlertText
 import com.shampoe.remote.core.relevantAlerts
-import com.shampoe.remote.core.upcoming
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-private const val OFFLINE = "Can't reach the internet"
-private const val SPOTIFY_FAILED = "Couldn't switch Spotify. Try again, or use the TV remote."
-private const val TV_UNREACHABLE = "Can't reach the TV. If it shows a prompt, choose Always allow."
+private const val SPOTIFY_FAILED = "Couldn't switch Spotify. Try again."
+private const val TV_UNREACHABLE = "Can't reach the TV"
+private const val GOVEE_NOT_READY = "Lights aren't set up: add govee.apiKey"
+private const val IDLE_MILLIS = 60_000L
 
-private enum class Overlay { Wifi, Alerts, Remote, Govee }
+enum class Tab { Home, Remote, Apps }
+private enum class Overlay { Wifi, Alerts, Lights }
+
+// Everything the Home tab shows.
+data class HomeData(
+    val nowMillis: Long,
+    val arrivals: List<Arrival>?,
+    val subwayFailed: Boolean,
+    val alerts: List<Alert>,
+    val docks: List<Dock>?,
+    val bikesFailed: Boolean,
+    val spotifyShown: SpotifyUser?,
+    val spotifySwitching: Boolean,
+)
+
+// What the tabs can ask the TV and lights to do.
+class Actions(
+    val key: (TvKey) -> Unit,
+    val app: (TvApp) -> Unit,
+    val spotify: (SpotifyUser) -> Unit,
+    val lights: () -> Unit,
+    val wifi: () -> Unit,
+    val alerts: () -> Unit,
+    val unlock: () -> Unit,
+)
 
 @Composable
 fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
@@ -68,8 +86,10 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
     var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
     var subwayFailed by remember { mutableStateOf(false) }
     var bikesFailed by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(Tab.Home) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
-    var tvMessage by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var lastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val context = LocalContext.current
     val spotifyMemory = remember { SpotifyMemory(context) }
     var spotifyLast by remember { mutableStateOf(spotifyMemory.last) }
@@ -100,198 +120,123 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
             delay(60_000)
         }
     }
+    // Back to Home after a minute untouched.
+    LaunchedEffect(lastTouch) {
+        delay(IDLE_MILLIS)
+        tab = Tab.Home
+        overlay = null
+    }
+    LaunchedEffect(message) {
+        if (message != null) {
+            delay(6_000)
+            message = null
+        }
+    }
 
     val scope = rememberCoroutineScope()
     fun send(action: suspend () -> Unit) {
         scope.launch {
-            tvMessage = runCatching { action() }.exceptionOrNull()?.let { TV_UNREACHABLE }
+            runCatching { action() }.onFailure { message = TV_UNREACHABLE }
         }
     }
-    fun key(k: TvKey) = send { tv.key(k) }
     val goveeClient = remember { GoveeClient() }
-    val govee = { if (goveeClient.configured) overlay = Overlay.Govee else tvMessage = GOVEE_NOT_READY }
 
     val nowSeconds = nowMillis / 1000
     val spotifyKnown = SpotifySwitch.known(spotifyLast, spotifyAt, nowSeconds)
     fun pickSpotify(user: SpotifyUser) {
-        if (user == spotifyKnown) return
+        if (user == spotifyKnown || spotifySwitchingTo != null) return
         spotifySwitchingTo = user
         scope.launch {
             val ok = runCatching { switchSpotify(tv, user, context.cacheDir) }.isSuccess
             spotifyLast = if (ok) user else null
             spotifyAt = System.currentTimeMillis() / 1000
             spotifyMemory.save(spotifyLast, spotifyAt)
-            tvMessage = if (ok) null else SPOTIFY_FAILED
+            if (!ok) message = SPOTIFY_FAILED
             spotifySwitchingTo = null
         }
     }
     val ourAlerts = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
 
-    Column(
-        Modifier.fillMaxSize().background(Background).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Clock(nowMillis, Modifier.weight(1f).pointerInput(Unit) { detectTapGestures(onLongPress = { onClockLongPress() }) })
-            RemoteButton("Wi-Fi", Modifier.width(110.dp)) { overlay = Overlay.Wifi }
-        }
-        Subway(arrivals, ourAlerts.size, nowSeconds, subwayFailed) { overlay = Overlay.Alerts }
-        Bikes(docks, bikesFailed)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTitle("TV")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RemoteButton("Power", Modifier.weight(1f), PowerRed) { key(TvKey.Power) }
-                RemoteButton("Vol -", Modifier.weight(1f)) { key(TvKey.VolumeDown) }
-                RemoteButton("Vol +", Modifier.weight(1f)) { key(TvKey.VolumeUp) }
-                GoveeKey(Modifier.weight(1f), govee)
-            }
-            SpotifyToggle(spotifyKnown, spotifySwitchingTo, Modifier.fillMaxWidth(), ::pickSpotify)
-            if (spotifySwitchingTo != null) Text("Switching Spotify on the TV, about 20 seconds", color = Dim, fontSize = 15.sp)
-            RemoteButton("Open remote", Modifier.fillMaxWidth()) { overlay = Overlay.Remote }
-            tvMessage?.let { Text(it, color = AlertText, fontSize = 15.sp) }
-        }
-    }
+    val actions = Actions(
+        key = { k -> send { tv.key(k) } },
+        app = { app -> send { tv.run(TvCommands.launch(app)) } },
+        spotify = ::pickSpotify,
+        lights = { if (goveeClient.configured) overlay = Overlay.Lights else message = GOVEE_NOT_READY },
+        wifi = { overlay = Overlay.Wifi },
+        alerts = { overlay = Overlay.Alerts },
+        unlock = onClockLongPress,
+    )
+    val home = HomeData(
+        nowMillis, arrivals, subwayFailed, ourAlerts, docks, bikesFailed,
+        spotifyShown = spotifySwitchingTo ?: spotifyKnown, spotifySwitching = spotifySwitchingTo != null,
+    )
 
-    BackHandler(enabled = overlay != null) { overlay = null }
-    when (overlay) {
-        Overlay.Wifi -> WifiQrOverlay(onClose = { overlay = null })
-        Overlay.Alerts -> AlertsOverlay(ourAlerts, onClose = { overlay = null })
-        Overlay.Govee -> GoveePanel(goveeClient, onClose = { overlay = null })
-        Overlay.Remote -> TvRemote(
-            onKey = ::key,
-            onPower = { key(TvKey.Power) },
-            onApp = { app -> send { tv.run(TvCommands.launch(app)) } },
-            onGovee = govee,
-            error = tvMessage,
-            onClose = { overlay = null },
-        )
-        null -> {}
-    }
-}
-
-@Composable
-private fun RemoteButton(label: String, modifier: Modifier, background: Color = Card, onClick: () -> Unit) {
     Box(
-        modifier.clip(RoundedCornerShape(16.dp)).background(background).clickable(onClick = onClick).padding(vertical = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-    }
-}
-
-@Composable
-private fun Clock(nowMillis: Long, modifier: Modifier) {
-    val date = Date(nowMillis)
-    Row(modifier, verticalAlignment = Alignment.Bottom) {
-        Text(SimpleDateFormat("h:mm", Locale.US).format(date), color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
-        Spacer(Modifier.width(16.dp))
-        Text(SimpleDateFormat("EEE, MMM d", Locale.US).format(date), color = Dim, fontSize = 20.sp, modifier = Modifier.padding(bottom = 12.dp))
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, color = Dim, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = modifier.padding(bottom = 10.dp))
-}
-
-@Composable
-private fun Subway(arrivals: List<Arrival>?, alertCount: Int, nowSeconds: Long, failed: Boolean, onAlerts: () -> Unit) {
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(Places.SUBWAY_LABEL, Modifier.weight(1f))
-            if (alertCount > 0) AlertBadge(alertCount, onAlerts)
-        }
-        val next = arrivals?.let { upcoming(it, nowSeconds, limit = 4) }
-        Row(Modifier.fillMaxWidth().background(Card, RoundedCornerShape(20.dp)).padding(vertical = 16.dp, horizontal = 8.dp)) {
-            when {
-                next == null -> Text(if (failed) OFFLINE else "Loading", color = Dim, fontSize = 20.sp, modifier = Modifier.padding(start = 12.dp))
-                next.isEmpty() -> Text("No trains right now", color = Dim, fontSize = 20.sp, modifier = Modifier.padding(start = 12.dp))
-                else -> next.forEach { ArrivalCell(it, minutesAway(it, nowSeconds), Modifier.weight(1f)) }
+        Modifier.fillMaxSize().background(Bg).pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial)
+                    lastTouch = System.currentTimeMillis()
+                }
             }
+        },
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Crossfade(tab, Modifier.weight(1f), animationSpec = tween(150), label = "tab") {
+                when (it) {
+                    Tab.Home -> HomeTab(home, actions)
+                    Tab.Remote -> RemoteTab(actions)
+                    Tab.Apps -> AppsTab(actions)
+                }
+            }
+            TabBar(tab) { tab = it }
         }
+
+        AnimatedVisibility(
+            message != null,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp, start = 18.dp, end = 18.dp),
+            enter = fadeIn(), exit = fadeOut(),
+        ) {
+            Text(
+                message.orEmpty(), color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(18.dp)).padding(16.dp),
+            )
+        }
+
+        Sheet(overlay == Overlay.Alerts, onClose = { overlay = null }) { AlertsSheet(ourAlerts) }
+        Sheet(overlay == Overlay.Lights, onClose = { overlay = null }) { LightsSheet(goveeClient) }
+        AnimatedVisibility(overlay == Overlay.Wifi, enter = fadeIn(), exit = fadeOut()) {
+            WifiQrOverlay(onClose = { overlay = null })
+        }
+    }
+    BackHandler(enabled = overlay != null || tab != Tab.Home) {
+        if (overlay != null) overlay = null else tab = Tab.Home
     }
 }
 
 @Composable
-private fun AlertBadge(count: Int, onClick: () -> Unit) {
+private fun TabBar(current: Tab, onPick: (Tab) -> Unit) {
     Row(
-        Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(AlertBg).clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().height(84.dp).background(Surface).padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(18.dp).clip(CircleShape).background(AlertText), contentAlignment = Alignment.Center) {
-            Text("!", color = AlertBg, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.width(6.dp))
-        Text(if (count == 1) "1 alert" else "$count alerts", color = AlertText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun AlertsOverlay(alerts: List<Alert>, onClose: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(Background).clickable(onClick = onClose).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("1/2/3 alerts", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
-        Text("Tap anywhere to close", color = Dim, fontSize = 15.sp)
-        alerts.forEach { alert ->
-            Column(Modifier.fillMaxWidth().background(AlertBg, RoundedCornerShape(16.dp)).padding(16.dp)) {
-                if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(plainAlertText(alert.text), color = Color.White, fontSize = 18.sp)
+        for (t in Tab.entries) {
+            val on = t == current
+            Column(
+                Modifier.width(92.dp).press(RoundedCornerShape(18.dp)) { onPick(t) }
+                    .background(if (on) Surface2 else Bg.copy(alpha = 0f)).padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                val glyph = when (t) {
+                    Tab.Home -> Glyph.Home
+                    Tab.Remote -> Glyph.Tv
+                    Tab.Apps -> Glyph.Grid
+                }
+                GlyphIcon(glyph, if (on) Accent else Muted)
+                Text(t.name, color = if (on) Ink else Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-    }
-}
-
-@Composable
-private fun ArrivalCell(arrival: Arrival, minutes: Long, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(42.dp).background(Red123, CircleShape), contentAlignment = Alignment.Center) {
-            Text(arrival.route, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.size(6.dp))
-        Text(if (minutes == 0L) "Now" else "$minutes min", color = Color.White, fontSize = 22.sp)
-    }
-}
-
-@Composable
-private fun Bikes(docks: List<Dock>?, failed: Boolean) {
-    Column {
-        SectionTitle("Citi Bike")
-        if (docks == null) {
-            Text(if (failed) OFFLINE else "Loading", color = Dim, fontSize = 22.sp)
-            return
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            docks.forEach { DockCard(it, Modifier.weight(1f)) }
-        }
-    }
-}
-
-@Composable
-private fun DockCard(dock: Dock, modifier: Modifier) {
-    Column(modifier.background(Card, RoundedCornerShape(20.dp)).padding(14.dp)) {
-        Text(dock.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.size(8.dp))
-        if (!dock.open) {
-            Text("Closed", color = Dim, fontSize = 18.sp)
-            return@Column
-        }
-        Row {
-            Count(dock.classic, "bikes", Modifier.weight(1f))
-            Count(dock.ebikes, "e-bikes", Modifier.weight(1f))
-            Count(dock.openDocks, "docks", Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun Count(n: Int, label: String, modifier: Modifier) {
-    Column(modifier) {
-        Text("$n", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = Dim, fontSize = 13.sp)
     }
 }

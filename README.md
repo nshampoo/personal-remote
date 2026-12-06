@@ -2,7 +2,7 @@
 
 Turn a spare Android phone into a dedicated home remote: one screen for the TV, music, AC, subway times, and Citi Bike.
 
-Status: phase 2. The app shows downtown 1/2/3 arrivals and alerts at 72 St, two nearby Citi Bike stations, a guest Wi-Fi QR, and TV buttons over ADB. See [docs/DESIGN.md](docs/DESIGN.md).
+Status: phase 2. Three tabs. Home: downtown 1/2/3 arrivals and alerts at 72 St, two nearby Citi Bike stations, the Spotify account switch, quick TV keys, and a guest Wi-Fi QR. Remote: D-pad and TV keys over ADB, plus the Govee TV lights. Apps: launch TV apps. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Develop
 
@@ -43,7 +43,7 @@ Long-press the clock to step out of kiosk mode. To remove it completely: `adb sh
 | Path | What |
 | --- | --- |
 | `core/` | Pure Kotlin: MTA protobuf decoder, arrivals, alerts, Citi Bike counts, TV commands, Spotify account switch, Govee commands, Wi-Fi QR payload, place IDs. Unit tested. |
-| `app/` | Android app: Compose UI, network fetches, TV control over ADB (`dadb`) |
+| `app/` | Android app: Compose UI (tokens in `Theme.kt`, shared pieces in `Ui.kt`, one file per tab or sheet), network fetches, TV control over ADB (`dadb`) |
 | `docs/DESIGN.md` | Goal, options, phased plan, decisions |
 | `docs/UX.md` | Visual design: themes, tokens, screens, components |
 | `docs/ux/mockups.html` | Clickable mockups of every screen, open in a browser |

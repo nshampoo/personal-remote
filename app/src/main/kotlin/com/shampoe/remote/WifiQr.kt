@@ -5,10 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,17 +28,25 @@ import com.shampoe.remote.core.wifiQrPayload
 fun WifiQrOverlay(onClose: () -> Unit) {
     val ssid = BuildConfig.WIFI_SSID
     Column(
-        Modifier.fillMaxSize().background(Color.White).clickable(onClick = onClose).padding(32.dp),
-        verticalArrangement = Arrangement.Center,
+        Modifier.fillMaxSize().background(gradient(WifiColors)).clickable(interactionSource = null, indication = null, onClick = onClose).padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (ssid.isEmpty()) {
-            Text("Add wifi.ssid and wifi.password to local.properties, then rebuild.", color = Color.Black, fontSize = 22.sp)
+            Text("Add wifi.ssid and wifi.password to local.properties, then rebuild.", color = Ink, fontSize = 22.sp)
             return@Column
         }
-        Text("Join $ssid", color = Color.Black, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
-        QrCode(wifiQrPayload(ssid, BuildConfig.WIFI_PASSWORD), Modifier.fillMaxWidth().aspectRatio(1f).padding(vertical = 24.dp))
-        Text("Point your camera here. Tap anywhere to close.", color = Color.DarkGray, fontSize = 18.sp)
+        Text("Join our Wi-Fi", color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        QrCode(
+            wifiQrPayload(ssid, BuildConfig.WIFI_PASSWORD),
+            Modifier.size(308.dp).background(Color.White, RoundedCornerShape(32.dp)).padding(24.dp),
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Network", color = TileMuted, fontSize = 15.sp)
+            Text(ssid, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Chip { Text("Point your camera at the code", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+        Text("Tap anywhere to close", color = TileMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 30.dp))
     }
 }
 
