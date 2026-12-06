@@ -22,6 +22,5 @@ class GoveeTest {
     fun sceneAndBrightness() {
         assertEquals("""{"id":168,"paramId":150}""", Govee.scene(Govee.SCENES[0]).value)
         assertEquals("100", Govee.brightness(140).value)
-        assertEquals(25, Govee.nearestStep(27))
     }
 }

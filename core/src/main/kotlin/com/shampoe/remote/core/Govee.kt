@@ -12,8 +12,6 @@ object Govee {
     const val SKU = "H6199"
     const val DEVICE = "CB:8F:C4:36:39:34:48:20"
 
-    val BRIGHTNESS = listOf(10, 25, 50, 75, 100)
-
     // Whites use color temperature; rgb is only for drawing their swatch.
     val COLORS = listOf(
         GoveeColor("Warm", 0xFFD8A6, kelvin = 2700),
@@ -59,7 +57,4 @@ object Govee {
         """{"requestId":"$requestId","payload":{$TARGET,"capability":{"type":"${c.type}","instance":"${c.instance}","value":${c.value}}}}"""
 
     fun stateBody(requestId: String) = """{"requestId":"$requestId","payload":{$TARGET}}"""
-
-    // The brightness step to light up for the strip's actual brightness.
-    fun nearestStep(percent: Int) = BRIGHTNESS.minBy { kotlin.math.abs(it - percent) }
 }

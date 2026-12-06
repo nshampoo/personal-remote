@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +37,10 @@ import androidx.compose.ui.unit.sp
 import com.shampoe.remote.core.Govee
 import com.shampoe.remote.core.GoveeColor
 import com.shampoe.remote.core.GoveeCommand
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
@@ -43,6 +48,18 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
     var sending by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf<String?>("Checking the lights...") }
     val scope = rememberCoroutineScope()
+    // Where the slider is. Sent one at a time; values passed while a send is in flight are
+    // skipped, so dragging sends roughly every 2 s and the last one always lands.
+    val brightnessTarget = remember { MutableStateFlow<Int?>(null) }
+    LaunchedEffect(Unit) {
+        brightnessTarget.filterNotNull().collect { b ->
+            sending++
+            runCatching { client.send(Govee.brightness(b)) }
+                .onSuccess { message = null }
+                .onFailure { message = "Govee didn't take that: ${it.message}" }
+            sending--
+        }
+    }
 
     LaunchedEffect(Unit) {
         runCatching { client.state() }
@@ -82,15 +99,17 @@ fun GoveePanel(client: GoveeClient, onClose: () -> Unit) {
             }
         }
 
-        Label("Brightness")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val lit = state.brightness?.let(Govee::nearestStep)
-            for (b in Govee.BRIGHTNESS) {
-                Choice("$b%", lit == b, Modifier.weight(1f).background(Card, RoundedCornerShape(12.dp))) {
-                    send(Govee.brightness(b), state.copy(on = true, brightness = b))
-                }
-            }
-        }
+        Label("Brightness ${state.brightness?.let { "$it%" } ?: ""}")
+        Slider(
+            value = (state.brightness ?: 50).toFloat(),
+            onValueChange = { v ->
+                val b = v.roundToInt()
+                state = state.copy(brightness = b)
+                brightnessTarget.value = b
+            },
+            valueRange = 1f..100f,
+            colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White, inactiveTrackColor = Card),
+        )
 
         Label("Color")
         for (row in Govee.COLORS.chunked(5)) {
