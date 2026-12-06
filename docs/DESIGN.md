@@ -2,7 +2,7 @@
 
 ## Goal
 
-Repurpose an old Android phone as a single-purpose home remote. It boots straight into one app, stays plugged in on a stand, and triggers things around the apartment with one tap.
+Repurpose a spare Android phone as a single-purpose home remote. It boots straight into one app, stays plugged in on a stand, and triggers things around the apartment with one tap.
 
 ## Problem 1: what runs on the phone
 
@@ -42,31 +42,41 @@ Leaning: start Direct for the first one or two devices, to learn how each protoc
 
 Escape hatch: a hidden gesture plus PIN in our app calls `stopLockTask()`. Removing device owner needs `adb` or a factory reset.
 
-Battery: a phone on a charger 24/7 can swell its battery. Use a charge limit if the phone has one, check it now and then, and keep it on an open stand.
+Battery: a phone on a charger 24/7 can swell its battery. Turn on Samsung's "Protect battery" (stops charging at 80%), check it now and then, and keep it on an open stand.
+
+## Phone
+
+Samsung Galaxy A05s (SM-A057G), Android 15 (API 35), security patch 2026-05, 1080x2400 screen. Modern enough for current Kotlin and Compose, so the stock Android approach fits well and LineageOS is not needed. No IR blaster. Has NFC.
+
+It still has personal accounts signed in (Samsung, Google, and others), so device owner mode needs a factory reset first. Back up anything wanted before that.
 
 ## TV: Fire TV
 
-Our TV is a smart TV with Fire TV built in (Fire TV Edition, model AMZ_K24NE5_4k65M600A, Fire OS 7, which is based on Android 9), not a stick. The TV itself runs Fire OS, so ADB controls the whole TV: power, volume, and HDMI inputs, with no CEC needed for the TV itself.
+Our TV is a smart TV with Fire TV built in (Fire TV Edition, model AMZ_K24NE5_4k65M600A, device AFTTIFF43, Fire OS 7, which is based on Android 9), not a stick. The TV itself runs Fire OS, so ADB over Wi-Fi (port 5555) controls the whole TV: any remote key, power, volume, HDMI inputs, and launching apps.
 
-Fire TV models that run Fire OS are Android underneath and accept ADB over the network (Developer options, ADB debugging, port 5555, approve the Mac or phone once). Over ADB we can send any remote key, launch apps like Spotify, and use HDMI-CEC to turn the TV on and off. Some 2025 models (for example Fire TV Stick 4K Select) run Vega OS, which is Linux-based, and ADB may not work. Need the exact model.
+Tested from the Mac: volume keys work, and in standby the TV stays on the network. `KEYCODE_WAKEUP` turns it on and `KEYCODE_SLEEP` turns it off.
 
 Setup checklist:
 - Unlock Developer options (on newer Fire OS: Settings > My Fire TV > About, click the device name 7 times), then turn on ADB debugging.
 - Give the Fire TV a fixed IP with a DHCP reservation on the router, so the remote always finds it.
-- Turn on HDMI-CEC on both the Fire TV and the TV (the TV may call it Anynet+, SimpLink, Bravia Sync, etc.).
 - Approve the first ADB connection on screen, with "always allow".
 
-To verify early: whether ADB stays reachable after the Fire TV sleeps, and whether the Spotify app is still supported on this model.
-
 Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged into one account. See Known risks.
+
+## Data sources
+
+| What | Source | Details |
+| --- | --- | --- |
+| Subway | MTA GTFS-realtime, `https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs` (1-7 lines) | Free, no key. Protobuf. Stop `123S` is 72 St, downtown, served by the 1/2/3. |
+| Citi Bike | GBFS, `https://gbfs.citibikenyc.com/gbfs/en/station_status.json` | Free, no key, JSON. Riverside Dr & W 72 St: `66dd4d70-0aca-11e7-82f6-3863bb44ef7c`. W 70 St & Amsterdam Ave (closest to 71st and Amsterdam): `66dd52c8-0aca-11e7-82f6-3863bb44ef7c`. |
 
 ## Feature ideas
 
 Wanted:
 - TV + Spotify switch: one button per person, plays their Spotify on the TV.
 - AC units: on/off, temperature, mode.
-- Nearby subway arrivals (MTA GTFS-realtime feeds, free).
-- Nearby Citi Bike dock counts, bikes and e-bikes (Citi Bike GBFS feed, free, no key).
+- Downtown 1/2/3 arrivals at 72 St.
+- Bikes, e-bikes, and open docks at the two nearby Citi Bike stations.
 - Guest Wi-Fi QR code.
 
 More ideas:
@@ -83,12 +93,12 @@ More ideas:
 ## Known risks
 
 - **Spotify switching.** The Web API only controls devices registered to the account making the call. If the TV's Spotify app is logged into one account, the other account may not see it. Each person needs their own OAuth token, and only Premium accounts can control playback. Since Feb 2026 a Development Mode app needs a Premium owner and allows up to 5 users, which is enough for two. Needs a spike on the real TV before we build on it.
-- **AC control.** Window units and mini-splits usually only speak infrared. Some older phones (many Samsung Galaxy S4-S6, LG G-series, Xiaomi) have a built-in IR blaster, which would make this free. Otherwise a Wi-Fi IR bridge (Broadlink RM4 mini, about $30) or a smart AC's cloud API.
-- **Old Android version.** Very old phones may not run current Kotlin/Compose (needs Android 5.0+, API 21).
+- **AC control.** Window units and mini-splits usually only speak infrared. Our phone has no IR blaster, so this needs a Wi-Fi IR bridge (Broadlink RM4 mini, about $30) or a smart AC's cloud API.
+- **Protobuf for MTA.** The subway feed is protobuf, so the app needs a protobuf library (a dependency to approve) or a small hand-written decoder for the few fields we use.
 
 ## Phased plan
 
-0. Gather facts: phone model and Android version, TV model, AC models. Test Spotify device switching by hand.
+0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
 1. Kiosk app skeleton on the phone: boots into our app, big buttons, screen always on.
 2. Info panels: subway arrivals, Citi Bike docks, Wi-Fi QR. All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, launch Spotify.
@@ -100,12 +110,15 @@ More ideas:
 
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
 - 2026-12-06: TV is a Fire TV Edition smart TV on Fire OS 7, so ADB should work. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
+- 2026-12-06: Phone is a Galaxy A05s on Android 15. Stock Android kiosk, no custom ROM.
+- 2026-12-06: Subway is 72 St 1/2/3 downtown. Citi Bike stations are Riverside Dr & W 72 St and W 70 St & Amsterdam Ave.
+- 2026-12-06: TV wakes and sleeps over ADB from standby.
 - 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed.
 
 ## Open decisions
 
-- Phone model and Android version. Does it have an IR blaster? Is LineageOS available for it?
-- Which subway stations and Citi Bike docks count as near us.
+- When to factory reset the phone (needed for device owner mode).
+- Protobuf library vs hand-written decoder for the MTA feed.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Stack approval: Kotlin + Compose native app.
 - Direct vs Hub, and whether an always-on box is worth buying.
