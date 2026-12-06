@@ -1,0 +1,114 @@
+# UX design
+
+## Goal
+
+Make the remote look like a colorful, finished product instead of a stock Android app. It sits on a stand in the living room, so it has to read from across the room and look good when nobody is touching it.
+
+Mockups: [ux/mockups.html](ux/mockups.html). Open it in a browser and use the switch at the top to compare themes.
+
+## Principles
+
+- Color means something. Each kind of thing has one color everywhere: subway warm red, Citi Bike blue, TV and music purple to pink, lights amber, Wi-Fi green.
+- One big number per tile. The next train, bikes at each dock. Read it from the couch without walking over.
+- Big targets. Nothing smaller than 56 dp to tap. Primary actions 64 dp or more.
+- Few words. Labels, not sentences. Errors are one short line.
+- Calm at night. When the room is dark, only the clock and next train stay, in dim red.
+
+## Navigation
+
+A bottom tab bar with four tabs: Home, Remote, Apps, Lights. Everything else is a sheet or full-screen overlay that closes with a tap outside, a swipe down, or back.
+
+| Screen | Opens from | Notes |
+| --- | --- | --- |
+| Home | Default, and after 60 s idle on any tab | Clock, Wi-Fi button, subway, Citi Bike, now playing, quick TV keys |
+| Alerts | Alert chip on the subway tile | Bottom sheet over dimmed Home |
+| Remote | Tab | D-pad, power, back/home/menu, media, volume, Type on TV, Lights |
+| Apps | Tab | Search bar on top, then all TV apps as brand-colored tiles |
+| Type on TV | Remote, Apps search bar, long-press an app | Phone keyboard, big mirrored text field, Clear and Search |
+| Now playing | Home tile | Full screen, background tinted from album art |
+| Wi-Fi | Home button | Full screen green, QR on white |
+| Lights | Tab, or Lights buttons | Glowing TV preview, swatches, brightness, scenes |
+| Night | Automatic when the room is dark | Dim red clock and next train, tap to wake |
+
+## Themes
+
+Three directions are drawn in the mockups. **A · Candy** is the recommendation.
+
+- **A · Candy.** Deep ink-purple background, saturated gradient tiles, white text. The most colorful, and the dark background suits a screen that's on all evening.
+- **B · Daylight.** Warm cream background, pastel gradient tiles, dark text. Friendly in a bright room, but glares at night.
+- **C · Neon.** Near-black background, dark tiles with glowing colored outlines. Moody and great at night, less color overall.
+
+### Tokens for A · Candy
+
+| Token | Value |
+| --- | --- |
+| Background | `#120F22` |
+| Surface (cards, keys) | `#1D1934` |
+| Surface 2 (pressed, dividers) | `#2A2547` |
+| Text | `#FFFFFF` |
+| Muted text | `#A9A3CC` |
+| Accent | `#FF4FA3` |
+| Power | `#FF3B5C` |
+| Subway gradient | `#FF4B5C` to `#FF8A3D` |
+| Citi Bike gradient | `#3B6CFF` to `#22D3EE` |
+| TV gradient | `#8B5CF6` to `#EC4899` |
+| Lights gradient | `#F59E0B` to `#EF4499` |
+| Wi-Fi gradient | `#10B981` to `#06B6D4` |
+| Night text | `#8A1F1F` on `#000000` |
+| Route bullet | MTA red `#EE352E`, white numeral, white ring on red tiles |
+
+Gradients run at 135 degrees (top left to bottom right). Tiles have a faint white circle in one corner for depth.
+
+### Type
+
+Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls back to the system font.
+
+| Use | Size / weight |
+| --- | --- |
+| Clock | 64 sp Light |
+| Hero number (next train) | 52 sp Bold |
+| Tile number (bikes) | 44 sp Bold |
+| Screen title | 28 sp Bold |
+| Body, buttons | 17 to 19 sp Medium |
+| Tile label | 15 sp SemiBold, muted |
+| Small print | 13 to 14 sp |
+
+### Shape and spacing
+
+- Tiles: 28 dp corners, 18 dp padding. Buttons and keys: 22 dp corners. Chips and pills: fully round.
+- Screen padding 18 dp, gap between tiles 12 to 18 dp.
+- Tab bar 84 dp high, current tab has a filled pill and accent icon.
+
+## Components
+
+- **Tile**: gradient background in its category color, label at top left, one big number or line.
+- **Chip**: translucent white pill on tiles (`#FFFFFF` at 20%), for alerts and secondary arrivals.
+- **Route bullet**: 28, 40, or 64 dp circle.
+- **Key**: Surface color, icon centered, haptic tick on press, briefly lightens when pressed.
+- **Sheet**: rounded top (32 dp), grabber, scrim with blur behind.
+- **App tile**: brand color with a lettermark (N, S, D+), never the real logo. The app open on the TV gets an accent ring and an "On TV" tag.
+
+## Motion
+
+- Tab changes cross-fade (150 ms). Sheets slide up (250 ms).
+- Numbers that change (minutes, bikes) roll to the new value instead of jumping.
+- Night mode fades in over 2 s.
+
+## Building it (notes for the builder)
+
+- Compose: tiles are `Box` with `Brush.linearGradient`. Keep tokens in one `Theme.kt` so switching themes later is one file.
+- Icons: simple line icons, 24 dp, 2 dp stroke. The mockups use hand-drawn SVG paths, so draw them as Compose `ImageVector`s like the existing `Glyphs.kt`. No icon library needed.
+- Album art tint: average the art's colors ourselves, or add `androidx.palette` (a dependency to approve).
+- The QR in the mockups is a placeholder. The real one comes from the existing `WifiQr.kt`.
+
+## Decided
+
+- 2026-12-06: Bottom tab bar with Home, Remote, Apps, Lights. Overlays for alerts, Wi-Fi, now playing, typing.
+- 2026-12-06: Each category has one color across the app.
+
+## Open decisions
+
+- Theme: A, B, or C (or A by day and C at night).
+- Font: Outfit, or another rounded geometric face.
+- Album art tint: hand-rolled average or `androidx.palette`.
+- How the room going dark is detected for night mode: light sensor or a fixed time.

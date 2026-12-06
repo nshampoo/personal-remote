@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote mockups</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Themes. Every screen reads these variables, so switching a theme restyles everything. */
+.candy {
+  --page: #08070f;
+  --bg: #120f22; --surface: #1d1934; --surface2: #2a2547;
+  --text: #ffffff; --muted: #a9a3cc; --tile-text: #ffffff; --tile-muted: rgba(255,255,255,.78);
+  --subway: linear-gradient(135deg, #ff4b5c 0%, #ff8a3d 100%);
+  --bike: linear-gradient(135deg, #3b6cff 0%, #22d3ee 100%);
+  --tv: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  --lights: linear-gradient(135deg, #f59e0b 0%, #ef4499 100%);
+  --wifi: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  --play: linear-gradient(135deg, #6d28d9 0%, #db2777 55%, #f97316 100%);
+  --key: #2a2547; --key-text: #ffffff; --accent: #ff4fa3; --accent2: #7c5cff;
+  --tile-border: transparent; --glow: none; --chip: rgba(255,255,255,.2);
+}
+.day {
+  --page: #efe6da;
+  --bg: #fff8ef; --surface: #ffffff; --surface2: #f3e9dc;
+  --text: #1d1530; --muted: #7a6f8f; --tile-text: #1d1530; --tile-muted: rgba(29,21,48,.7);
+  --subway: linear-gradient(135deg, #ffb3a7 0%, #ffd29a 100%);
+  --bike: linear-gradient(135deg, #a9c4ff 0%, #9eeaf5 100%);
+  --tv: linear-gradient(135deg, #cdb8ff 0%, #ffb6dc 100%);
+  --lights: linear-gradient(135deg, #ffe08a 0%, #ffb3d1 100%);
+  --wifi: linear-gradient(135deg, #a7f0cf 0%, #a5e8f5 100%);
+  --play: linear-gradient(135deg, #c4b5fd 0%, #f9a8d4 55%, #fdba74 100%);
+  --key: #f3e9dc; --key-text: #1d1530; --accent: #e8457f; --accent2: #6b4dff;
+  --tile-border: transparent; --glow: 0 10px 30px rgba(80,40,20,.12); --chip: rgba(29,21,48,.1);
+}
+.neon {
+  --page: #000000;
+  --bg: #050507; --surface: #0e0e14; --surface2: #17171f;
+  --text: #f4f4ff; --muted: #8888a0; --tile-text: #f4f4ff; --tile-muted: #a0a0b8;
+  --subway: #0e0e14; --bike: #0e0e14; --tv: #0e0e14; --lights: #0e0e14; --wifi: #0e0e14;
+  --play: radial-gradient(circle at 30% 30%, #2b1250, #0e0e14 70%);
+  --key: #17171f; --key-text: #f4f4ff; --accent: #ff3ea5; --accent2: #3ef0ff;
+  --tile-border: currentColor; --glow: 0 0 22px -6px currentColor; --chip: rgba(255,255,255,.08);
+}
+.neon .t-subway { color: #ff5a4f } .neon .t-bike { color: #3ef0ff } .neon .t-tv { color: #c06bff }
+.neon .t-lights { color: #ffc43e } .neon .t-wifi { color: #3eff9e } .neon .t-play { color: #ff3ea5 }
+.neon .tile > * { color: var(--tile-text) }
+
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { background: var(--page); color: var(--text); font-family: Outfit, system-ui, sans-serif; padding: 32px 28px 80px; transition: background .3s }
+header.top { max-width: 1400px; margin: 0 auto 28px; display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap }
+header.top h1 { font-size: 30px; font-weight: 700 }
+header.top p { color: var(--muted); font-size: 15px; max-width: 560px; margin-top: 4px }
+.switch { margin-left: auto; display: flex; gap: 8px; background: var(--surface); padding: 6px; border-radius: 999px }
+.switch button { font: inherit; font-weight: 600; border: 0; padding: 10px 18px; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer }
+.switch button.on { background: var(--accent); color: #fff }
+.grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, 412px); gap: 44px 36px; justify-content: center }
+figure figcaption { margin-top: 14px; font-size: 14px; color: var(--muted); line-height: 1.45 }
+figure figcaption b { color: var(--text); font-size: 16px; display: block; margin-bottom: 2px }
+
+/* Phone: 412 x 915 is the A05s in dp (1080 x 2400 px). */
+.phone { width: 412px; height: 915px; border-radius: 46px; background: var(--bg); position: relative; overflow: hidden;
+  box-shadow: 0 0 0 10px #1a1a1f, 0 0 0 11px #333, 0 30px 60px rgba(0,0,0,.4); display: flex; flex-direction: column }
+.screen { flex: 1; padding: 22px 18px 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden }
+
+.tile { border-radius: 28px; padding: 18px; color: var(--tile-text); position: relative; overflow: hidden;
+  border: 1.5px solid var(--tile-border); box-shadow: var(--glow) }
+.tile .label { font-size: 15px; font-weight: 600; color: var(--tile-muted); display: flex; align-items: center; gap: 8px }
+.t-subway { background: var(--subway) } .t-bike { background: var(--bike) } .t-tv { background: var(--tv) }
+.t-lights { background: var(--lights) } .t-wifi { background: var(--wifi) } .t-play { background: var(--play) }
+.blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); pointer-events: none }
+.day .blob { background: rgba(255,255,255,.4) } .neon .blob { display: none }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--chip); font-size: 14px; font-weight: 600 }
+.bullet { width: 40px; height: 40px; border-radius: 50%; background: #ee352e; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; flex: none; box-shadow: 0 2px 0 rgba(0,0,0,.15) }
+.bullet.sm { width: 28px; height: 28px; font-size: 16px }
+.bullet.lg { width: 64px; height: 64px; font-size: 36px; box-shadow: 0 0 0 4px rgba(255,255,255,.9) }
+
+.nav { height: 84px; flex: none; display: flex; justify-content: space-around; align-items: center; padding: 0 12px 10px; background: var(--surface); border-top: 1px solid var(--surface2) }
+.nav div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); width: 76px; padding: 8px 0; border-radius: 18px }
+.nav div.on { color: var(--text); background: var(--surface2) }
+.nav div.on svg { color: var(--accent) }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+.key { background: var(--key); color: var(--key-text); border-radius: 22px; display: grid; place-items: center; font-weight: 600 }
+.round { border-radius: 50% }
+.big { font-size: 64px; font-weight: 300; letter-spacing: -2px; line-height: 1 }
+.scrim { position: absolute; inset: 0; background: rgba(5,3,15,.6); backdrop-filter: blur(6px) }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 32px 32px 0 0; padding: 14px 20px 30px }
+.grabber { width: 44px; height: 5px; border-radius: 3px; background: var(--surface2); margin: 0 auto 16px }
+.muted { color: var(--muted) }
+</style>
+</head>
+<body class="candy">
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="tv" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="3"/><path d="M8 21h8"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 7a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM18 5v14"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M19 5L9 12l10 7zM6 5v14"/></symbol>
+  <symbol id="rew" viewBox="0 0 24 24"><path d="M11 6l-8 6 8 6zM21 6l-8 6 8 6z"/></symbol>
+  <symbol id="ff" viewBox="0 0 24 24"><path d="M13 6l8 6-8 6zM3 6l8 6-8 6z"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+  <symbol id="qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="bike" viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l2 8"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="enter" viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H5M9 11l-4 4 4 4"/></symbol>
+</svg>
+
+<header class="top">
+  <div>
+    <h1>Remote: UX mockups</h1>
+    <p>Galaxy A05s in portrait, drawn at 412 × 915 dp. Data is made up. Switch the theme to compare directions across every screen.</p>
+  </div>
+  <div class="switch">
+    <button data-theme="candy" class="on">A · Candy</button>
+    <button data-theme="day">B · Daylight</button>
+    <button data-theme="neon">C · Neon</button>
+  </div>
+</header>
+
+<main class="grid">
+
+<!-- 1. Home -->
+<figure>
+<div class="phone"><div class="screen" style="gap:18px;padding-top:30px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:4px 4px 2px">
+    <div><div class="big">7:42</div><div class="muted" style="font-size:18px;margin-top:6px">Sunday, December 6</div></div>
+    <div class="tile t-wifi" style="padding:12px 16px;border-radius:20px;display:flex;align-items:center;gap:8px;font-weight:600"><svg class="i"><use href="#qr"/></svg>Wi-Fi</div>
+  </div>
+
+  <div class="tile t-subway" style="padding:18px 18px 16px">
+    <div class="blob" style="width:180px;height:180px;right:-50px;top:-60px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="label">72 St · Downtown</div>
+      <div class="chip"><svg class="i" style="width:16px;height:16px"><use href="#alert"/></svg>2 alerts</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin:14px 0 14px">
+      <div class="bullet lg">2</div>
+      <div><div style="font-size:52px;font-weight:700;line-height:.9">3<span style="font-size:22px;font-weight:600"> min</span></div><div style="color:var(--tile-muted);font-size:15px;margin-top:4px">Express · leave now</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="chip" style="flex:1;justify-content:center;padding:8px"><div class="bullet sm">1</div>6 min</div>
+      <div class="chip" style="flex:1;justify-content:center;padding:8px"><div class="bullet sm">3</div>9 min</div>
+      <div class="chip" style="flex:1;justify-content:center;padding:8px"><div class="bullet sm">1</div>14 min</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="tile t-bike" style="padding:16px">
+      <div class="blob" style="width:110px;height:110px;right:-30px;bottom:-40px"></div>
+      <div class="label">Riverside & 72</div>
+      <div style="font-size:44px;font-weight:700;margin-top:6px;line-height:1">7</div>
+      <div style="font-size:14px;color:var(--tile-muted)">bikes</div>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:14px;font-weight:600"><span><svg class="i" style="width:14px;height:14px"><use href="#bolt"/></svg> 3</span><span>12 docks</span></div>
+    </div>
+    <div class="tile t-bike" style="padding:16px">
+      <div class="blob" style="width:110px;height:110px;right:-30px;bottom:-40px"></div>
+      <div class="label">Amsterdam & 70</div>
+      <div style="font-size:44px;font-weight:700;margin-top:6px;line-height:1">2</div>
+      <div style="font-size:14px;color:var(--tile-muted)">bikes</div>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:14px;font-weight:600"><span><svg class="i" style="width:14px;height:14px"><use href="#bolt"/></svg> 5</span><span>20 docks</span></div>
+    </div>
+  </div>
+
+  <div class="tile t-play" style="display:flex;align-items:center;gap:14px;padding:12px">
+    <div style="width:64px;height:64px;border-radius:16px;background:conic-gradient(from 200deg,#ffd166,#ef476f,#7b2ff7,#06d6a0,#ffd166);flex:none"></div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:var(--tile-muted);font-weight:600">SPOTIFY ON TV</div>
+      <div style="font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Song Title Here</div>
+      <div style="font-size:14px;color:var(--tile-muted)">Artist Name</div>
+    </div>
+    <div class="round" style="width:52px;height:52px;background:#fff;color:#1d1530;display:grid;place-items:center;flex:none"><svg class="i"><use href="#pause"/></svg></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+    <div class="key" style="height:64px;background:#ff3b5c;color:#fff"><svg class="i"><use href="#power"/></svg></div>
+    <div class="key" style="height:64px"><svg class="i"><use href="#minus"/></svg></div>
+    <div class="key" style="height:64px"><svg class="i"><use href="#plus"/></svg></div>
+    <div class="key t-lights" style="height:64px;color:var(--tile-text)"><svg class="i"><use href="#bulb"/></svg></div>
+  </div>
+</div>
+<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+</div>
+<figcaption><b>1. Home</b>Each kind of thing has its own color: subway warm red, bikes blue, music purple, lights amber. The next train is the biggest thing on screen so it reads from across the room. Quick TV keys sit just above the tab bar.</figcaption>
+</figure>
+
+<!-- 2. Alerts -->
+<figure>
+<div class="phone"><div class="screen" style="opacity:.9">
+  <div style="padding:4px"><div class="big">7:42</div></div>
+  <div class="tile t-subway" style="height:200px"></div>
+  <div class="tile t-bike" style="height:150px"></div>
+</div>
+<div class="scrim"></div>
+<div class="sheet">
+  <div class="grabber"></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div class="bullet sm">1</div><div class="bullet sm">2</div><div class="bullet sm">3</div><div style="font-size:24px;font-weight:700;margin-left:4px">Service alerts</div></div>
+  <div class="muted" style="font-size:15px;margin-bottom:16px">Only alerts that affect 72 St right now</div>
+  <div class="tile t-subway" style="margin-bottom:12px">
+    <div class="chip" style="margin-bottom:10px">Delays</div>
+    <div style="font-size:19px;font-weight:500;line-height:1.35">Downtown <b>2</b> and <b>3</b> trains are running with delays after an earlier signal problem at 96 St.</div>
+  </div>
+  <div class="tile" style="background:var(--surface);color:var(--text)">
+    <div class="chip" style="margin-bottom:10px">Planned work · tonight 11 PM to 5 AM</div>
+    <div style="font-size:19px;font-weight:500;line-height:1.35">Downtown <b>1</b> trains skip 66 St and 59 St.</div>
+  </div>
+  <div class="muted" style="text-align:center;margin-top:18px;font-size:14px">Swipe down or tap outside to close</div>
+</div>
+</div>
+<figcaption><b>2. Alerts sheet</b>Tapping the alert chip slides up a sheet over the dimmed home screen. The most serious alert gets the subway color, the rest are plain cards.</figcaption>
+</figure>
+
+<!-- 3. Remote -->
+<figure>
+<div class="phone"><div class="screen" style="gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:28px;font-weight:700">Remote</div><div class="muted" style="font-size:15px">Netflix is open</div></div>
+    <div class="key round" style="width:60px;height:60px;background:#ff3b5c;color:#fff"><svg class="i"><use href="#power"/></svg></div>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <div class="tile t-tv" style="flex:1;padding:14px 16px;border-radius:22px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px"><svg class="i"><use href="#kbd"/></svg>Type on TV</div>
+    <div class="tile t-lights" style="padding:14px 16px;border-radius:22px;display:flex;align-items:center;gap:8px;font-weight:600"><svg class="i"><use href="#bulb"/></svg>Lights</div>
+  </div>
+
+  <div style="align-self:center;width:270px;height:270px;border-radius:50%;padding:6px;background:var(--tv);position:relative;border:1.5px solid var(--tile-border);box-shadow:var(--glow)" class="t-tv">
+    <div style="width:100%;height:100%;border-radius:50%;background:var(--surface);position:relative">
+      <svg class="i" style="position:absolute;top:22px;left:50%;margin-left:-15px;width:30px;height:30px;color:var(--muted)" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+      <svg class="i" style="position:absolute;bottom:22px;left:50%;margin-left:-15px;width:30px;height:30px;color:var(--muted)" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      <svg class="i" style="position:absolute;left:22px;top:50%;margin-top:-15px;width:30px;height:30px;color:var(--muted)" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      <svg class="i" style="position:absolute;right:22px;top:50%;margin-top:-15px;width:30px;height:30px;color:var(--muted)" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      <div class="t-tv" style="position:absolute;inset:78px;border-radius:50%;background:var(--tv);display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--tile-text);border:1.5px solid var(--tile-border);box-shadow:var(--glow)">OK</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+    <div class="key" style="height:58px"><svg class="i"><use href="#back"/></svg></div>
+    <div class="key" style="height:58px"><svg class="i"><use href="#home"/></svg></div>
+    <div class="key" style="height:58px"><svg class="i"><use href="#menu"/></svg></div>
+    <div class="key" style="height:58px"><svg class="i"><use href="#rew"/></svg></div>
+    <div class="key" style="height:58px;background:var(--text);color:var(--bg)"><svg class="i"><use href="#play"/></svg></div>
+    <div class="key" style="height:58px"><svg class="i"><use href="#ff"/></svg></div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <div class="key" style="flex:1;height:62px;border-radius:31px;display:flex;justify-content:space-between;padding:0 22px"><svg class="i"><use href="#minus"/></svg><span class="muted" style="font-size:14px">VOL</span><svg class="i"><use href="#plus"/></svg></div>
+    <div class="key round" style="width:62px;height:62px"><svg class="i"><use href="#mute"/></svg></div>
+  </div>
+</div>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div class="on"><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+</div>
+<figcaption><b>3. Remote</b>A big D-pad ring in the TV color with a solid OK button. "Type on TV" is a first-class button, not hidden. The current TV app shows under the title.</figcaption>
+</figure>
+
+<!-- 4. Apps -->
+<figure>
+<div class="phone"><div class="screen">
+  <div style="font-size:28px;font-weight:700">Apps</div>
+  <div class="tile t-tv" style="padding:16px 18px;border-radius:22px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600"><svg class="i"><use href="#search"/></svg>Search everything on TV</div>
+  <div id="apps" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px"></div>
+</div>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div class="on"><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+</div>
+<figcaption><b>4. Apps</b>Every TV app as a colored tile in its brand color, with a lettermark instead of the real logo. Favorites first. The open app gets a ring and an "On TV" tag. Long-press a tile to search inside that app.</figcaption>
+</figure>
+
+<!-- 5. Type on TV -->
+<figure>
+<div class="phone"><div class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:28px;font-weight:700">Type on TV</div><div class="muted" style="font-size:15px">Netflix search · text shows on the TV as you type</div></div>
+    <div class="key round" style="width:48px;height:48px"><svg class="i"><use href="#x"/></svg></div>
+  </div>
+  <div class="tile t-tv" style="padding:22px 20px;font-size:30px;font-weight:600;margin-top:6px">stranger th<span style="display:inline-block;width:3px;height:30px;background:currentColor;vertical-align:-4px;margin-left:2px"></span></div>
+  <div style="display:flex;gap:10px">
+    <div class="key" style="flex:1;height:58px">Clear</div>
+    <div class="key" style="flex:2;height:58px;background:var(--accent);color:#fff;gap:8px;display:flex;justify-content:center"><svg class="i"><use href="#enter"/></svg>Search</div>
+  </div>
+  <div class="muted" style="font-size:14px;text-align:center">Use the arrows on the Remote tab to pick a result</div>
+</div>
+<div id="kb" style="background:#d6d8de;padding:10px 4px 18px;display:flex;flex-direction:column;gap:10px;font-family:system-ui"></div>
+</div>
+<figcaption><b>5. Type on TV</b>The phone's own keyboard comes up. Each keystroke is sent to the TV right away, and the big field mirrors what the TV shows. Opens from the Remote tab, the Apps search bar, or long-pressing an app.</figcaption>
+</figure>
+
+<!-- 6. Now playing -->
+<figure>
+<div class="phone" style="background:linear-gradient(180deg,#5b21b6 0%,#9d174d 55%,var(--bg) 100%)"><div class="screen" style="color:#fff;align-items:center;gap:18px;padding-top:30px">
+  <div class="chip" style="background:rgba(255,255,255,.18)"><svg class="i" style="width:16px;height:16px"><use href="#tv"/></svg>Playing on TV · Spotify</div>
+  <div style="width:300px;height:300px;border-radius:28px;background:conic-gradient(from 200deg,#ffd166,#ef476f,#7b2ff7,#06d6a0,#ffd166);box-shadow:0 30px 60px rgba(0,0,0,.45);margin-top:6px"></div>
+  <div style="text-align:center;margin-top:6px"><div style="font-size:28px;font-weight:700">Song Title Here</div><div style="font-size:18px;opacity:.8">Artist Name</div></div>
+  <div style="width:100%;padding:0 10px"><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.25)"><div style="width:38%;height:100%;border-radius:3px;background:#fff"></div></div><div style="display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin-top:6px"><span>1:24</span><span>3:41</span></div></div>
+  <div style="display:flex;align-items:center;gap:34px">
+    <svg class="i" style="width:34px;height:34px"><use href="#prev"/></svg>
+    <div class="round" style="width:84px;height:84px;background:#fff;color:#1d1530;display:grid;place-items:center"><svg class="i" style="width:34px;height:34px"><use href="#pause"/></svg></div>
+    <svg class="i" style="width:34px;height:34px"><use href="#next"/></svg>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:4px;color:var(--text)">
+    <div class="chip" style="background:var(--surface);padding:10px 16px"><span class="round" style="width:22px;height:22px;background:#f472b6;display:inline-block"></span>Person 1</div>
+    <div class="chip" style="background:var(--surface);padding:10px 16px;opacity:.7"><span class="round" style="width:22px;height:22px;background:#38bdf8;display:inline-block"></span>Person 2</div>
+  </div>
+</div>
+<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+</div>
+<figcaption><b>6. Now playing</b>Opens from the home tile. The background takes its color from the album art, so it changes with every song. The person chips at the bottom are the per-person Spotify switch for later.</figcaption>
+</figure>
+
+<!-- 7. Wi-Fi -->
+<figure>
+<div class="phone t-wifi" style="background:var(--wifi)"><div class="screen" style="align-items:center;justify-content:center;gap:22px;color:var(--tile-text)">
+  <div style="font-size:34px;font-weight:700;text-align:center;line-height:1.1">Join our Wi-Fi</div>
+  <div style="background:#fff;border-radius:32px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)"><svg id="qrcode" width="260" height="260"></svg></div>
+  <div style="text-align:center"><div style="font-size:15px;color:var(--tile-muted)">Network</div><div style="font-size:24px;font-weight:600">HomeGuest</div></div>
+  <div class="chip" style="font-size:15px">Point your camera at the code</div>
+  <div style="font-size:14px;color:var(--tile-muted);margin-top:30px">Tap anywhere to close</div>
+</div></div>
+<figcaption><b>7. Wi-Fi</b>The whole screen turns green so guests know where to look. The QR code sits on white so every phone camera reads it. Placeholder code shown.</figcaption>
+</figure>
+
+<!-- 8. Lights -->
+<figure>
+<div class="phone"><div class="screen" style="gap:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div style="font-size:28px;font-weight:700">Lights</div><div class="muted" style="font-size:15px">Govee behind the TV</div></div>
+    <div style="width:64px;height:36px;border-radius:18px;background:var(--accent);position:relative"><div style="position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff"></div></div>
+  </div>
+  <div style="height:190px;border-radius:28px;background:var(--surface);display:grid;place-items:center;position:relative;overflow:hidden">
+    <div style="position:absolute;width:260px;height:150px;border-radius:30px;background:#ff4fa3;filter:blur(40px);opacity:.85"></div>
+    <div style="position:relative;width:220px;height:124px;border-radius:10px;background:#0b0b10;border:3px solid #24242c"></div>
+  </div>
+  <div>
+    <div class="muted" style="font-size:15px;font-weight:600;margin-bottom:10px">Color</div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">
+      <div class="round" style="aspect-ratio:1;background:#ff4fa3;box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff4fa3"></div>
+      <div class="round" style="aspect-ratio:1;background:#ff3b3b"></div>
+      <div class="round" style="aspect-ratio:1;background:#ff9f1c"></div>
+      <div class="round" style="aspect-ratio:1;background:#ffe066"></div>
+      <div class="round" style="aspect-ratio:1;background:#2ee59d"></div>
+      <div class="round" style="aspect-ratio:1;background:#3ec5ff"></div>
+      <div class="round" style="aspect-ratio:1;background:#4361ee"></div>
+      <div class="round" style="aspect-ratio:1;background:#8b5cf6"></div>
+      <div class="round" style="aspect-ratio:1;background:#ffffff;border:1px solid var(--surface2)"></div>
+      <div class="round" style="aspect-ratio:1;background:#ffd6a5"></div>
+      <div class="round" style="aspect-ratio:1;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div>
+      <div class="round" style="aspect-ratio:1;background:var(--surface2);display:grid;place-items:center;color:var(--muted)"><svg class="i"><use href="#plus"/></svg></div>
+    </div>
+  </div>
+  <div>
+    <div class="muted" style="font-size:15px;font-weight:600;margin-bottom:10px">Brightness</div>
+    <div style="height:56px;border-radius:28px;background:var(--surface);overflow:hidden"><div style="width:65%;height:100%;border-radius:28px;background:var(--lights)" class="t-lights"></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="tile t-tv" style="padding:14px;border-radius:20px;font-weight:600">Movie<div style="font-size:13px;color:var(--tile-muted);font-weight:400">Dim purple</div></div>
+    <div class="tile t-lights" style="padding:14px;border-radius:20px;font-weight:600">Warm<div style="font-size:13px;color:var(--tile-muted);font-weight:400">Soft white</div></div>
+  </div>
+</div>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div class="on"><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+</div>
+<figcaption><b>8. Lights</b>A little TV picture glows in the chosen color, so you see the effect before looking up. Swatches, a fat brightness slider, and one-tap scenes.</figcaption>
+</figure>
+
+<!-- 9. Night -->
+<figure>
+<div class="phone" style="background:#000"><div class="screen" style="align-items:center;justify-content:center;gap:28px;color:#8a1f1f">
+  <div style="font-size:120px;font-weight:200;letter-spacing:-4px;line-height:1">11:58</div>
+  <div style="display:flex;align-items:center;gap:12px;font-size:22px"><span class="round" style="width:34px;height:34px;border:2px solid #8a1f1f;display:grid;place-items:center;font-weight:700">1</span>4 min · 72 St downtown</div>
+  <div style="position:absolute;bottom:40px;display:flex;align-items:center;gap:8px;font-size:14px;color:#4a1212"><svg class="i" style="width:16px;height:16px"><use href="#moon"/></svg>Tap to wake</div>
+</div></div>
+<figcaption><b>9. Night</b>When the room goes dark, everything but the clock and next train fades to dim red on black. Same in every theme. Any tap brings back the full home screen.</figcaption>
+</figure>
+
+</main>
+
+<script>
+const apps = [
+  ["Netflix", "N", "#000000", "#e50914", true], ["Spotify", "S", "#1db954", "#000"], ["YouTube", "Y", "#ff0000", "#fff"],
+  ["YouTube TV", "YT", "#ffffff", "#ff0000"], ["Prime Video", "P", "#00a8e1", "#fff"], ["Hulu", "H", "#1ce783", "#000"],
+  ["Disney+", "D+", "#113ccf", "#fff"], ["Max", "M", "#002be7", "#fff"], ["Peacock", "P", "#000000", "#fff"],
+  ["Paramount+", "P+", "#0064ff", "#fff"], ["Apple TV", "tv", "#1c1c1e", "#fff"], ["Tubi", "T", "#7408ff", "#ffdd00"],
+];
+document.getElementById("apps").innerHTML = apps.map(([name, mark, bg, fg, on]) => `
+  <div style="position:relative;height:104px;border-radius:24px;background:${bg};color:${fg};padding:12px;display:flex;flex-direction:column;justify-content:space-between;
+    ${on ? "box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent);" : ""}${bg === "#ffffff" ? "border:1px solid #ddd;" : ""}">
+    <div style="font-size:30px;font-weight:800;letter-spacing:-1px">${mark}</div>
+    <div style="font-size:13px;font-weight:600;color:${bg === "#ffffff" ? "#222" : fg === "#000" ? "#000" : "#fff"}">${name}</div>
+    ${on ? '<div style="position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;padding:3px 8px;border-radius:99px">On TV</div>' : ""}
+  </div>`).join("");
+
+const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+document.getElementById("kb").innerHTML = rows.map((r, i) => `<div style="display:flex;justify-content:center;gap:5px">${
+  i === 2 ? '<div style="width:52px;height:44px;border-radius:6px;background:#b3b6bf"></div>' : ""}${
+  [...r].map(c => `<div style="width:34px;height:44px;border-radius:6px;background:#fff;display:grid;place-items:center;font-size:19px;color:#222">${c}</div>`).join("")}${
+  i === 2 ? '<div style="width:52px;height:44px;border-radius:6px;background:#b3b6bf"></div>' : ""}</div>`).join("") +
+  '<div style="display:flex;justify-content:center;gap:5px"><div style="width:70px;height:44px;border-radius:6px;background:#b3b6bf"></div><div style="width:200px;height:44px;border-radius:6px;background:#fff"></div><div style="width:70px;height:44px;border-radius:6px;background:#b3b6bf"></div></div>';
+
+// Placeholder QR: finder squares plus a fixed pseudo-random fill. Not scannable.
+(function () {
+  const n = 25, s = 260 / n, svg = document.getElementById("qrcode");
+  let seed = 7, out = "";
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const finder = (x, y) => x < 7 && y < 7 || x >= n - 7 && y < 7 || x < 7 && y >= n - 7;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on;
+    if (finder(x, y)) {
+      const fx = x >= n - 7 ? x - (n - 7) : x, fy = y >= n - 7 ? y - (n - 7) : y;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4);
+    } else on = rnd() > 0.52;
+    if (on) out += `<rect x="${x * s}" y="${y * s}" width="${s + .4}" height="${s + .4}" fill="#111"/>`;
+  }
+  svg.innerHTML = out;
+})();
+
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => {
+  document.body.className = b.dataset.theme;
+  document.querySelectorAll(".switch button").forEach(x => x.classList.toggle("on", x === b));
+});
+</script>
+</body>
+</html>

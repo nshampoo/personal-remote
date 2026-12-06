@@ -44,3 +44,5 @@ Long-press the clock to step out of kiosk mode. To remove it completely: `adb sh
 | `core/` | Pure Kotlin: MTA protobuf decoder, arrivals, alerts, Citi Bike counts, TV commands, Wi-Fi QR payload, place IDs. Unit tested. |
 | `app/` | Android app: Compose UI, network fetches, TV control over ADB (`dadb`) |
 | `docs/DESIGN.md` | Goal, options, phased plan, decisions |
+| `docs/UX.md` | Visual design: themes, tokens, screens, components |
+| `docs/ux/mockups.html` | Clickable mockups of every screen, open in a browser |
