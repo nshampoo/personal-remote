@@ -65,20 +65,21 @@ Setup checklist:
 
 Spotify on Fire TV: the TV's Spotify app holds both accounts and has a "Who's listening?" picker (avatar, top right).
 
-### Spotify switching (proposed)
+### Spotify switching
 
-Spike on the real TV, 2026-12-06: the picker always lists the current account first with focus on it. So Right, then OK, always switches to the other person. The app's UI is a web view, so we can't read it; we drive it with key presses.
+The picker always lists the current account first with focus on it. The app's UI is a web view, so we can't read it; we drive it with key presses and read one screenshot.
 
-Proposal: one "Switch Spotify" button in the TV row. It runs, over ADB:
-1. Force-stop and relaunch Spotify, so we always start from its home screen.
-2. Wait for it to load (about 5 s).
-3. Up, Up, Right x4 (to the avatar), OK, Right, OK.
+A two-sided switch (Shampoe | Isabel) in the TV section. Tapping a side, over ADB:
+1. Force-stop and relaunch Spotify, so it starts on its home screen. Wait 10 s for it to load.
+2. Up x4, Right x6 (to the avatar), OK: the picker opens.
+3. Screenshot the TV and measure the white name under the first avatar: "Shampoe" is about 159 px wide, "Isabel" about 95 px (1920x1080). That says who is on now.
+4. OK to stay, or Right, OK to switch.
 
-About 10 s in all, with a "Switching..." label while it runs. It is a toggle, not "Shampoe" and "Isabel" buttons, because we can't tell who is signed in. No tokens, no Spotify developer app, no new dependency.
+About 20 s. The switch remembers who it set and when. After an hour, or after a failed switch, neither side is lit and a "?" sits in the middle, since someone may have switched on the TV. Tapping the side that's already lit does nothing.
 
-Risks: a Spotify app update that moves the avatar breaks it (we'd see it and adjust the key sequence). If it's not reliable enough, per-person buttons could check who is current by comparing a TV screenshot of the avatar.
+Risks: a Spotify update that moves the avatar or restyles the picker breaks it. It fails safe with a message rather than picking the wrong person.
 
-Rejected: the Spotify Web API. It needs OAuth tokens for both accounts stored on the phone and a Premium-owned developer app, and it moves playback between devices rather than switching the TV app's account.
+Rejected: the Spotify Web API. It needs OAuth tokens for both accounts on the phone and a Premium-owned developer app, and it moves playback between devices rather than switching the TV app's account.
 
 ## Data sources
 
@@ -114,7 +115,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Known risks
 
-- **Spotify switching.** Depends on the TV Spotify app's layout staying the same. See Spotify switching above.
+- **Spotify switching.** Depends on the TV Spotify app's layout and picker staying the same. See Spotify switching above.
 - **AC control.** Window units and mini-splits usually only speak infrared. Our phone has no IR blaster, so this needs a Wi-Fi IR bridge (Broadlink RM4 mini, about $30) or a smart AC's cloud API.
 
 ## Phased plan
@@ -123,12 +124,13 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
 2. Info panels: subway arrivals, 1/2/3 alerts, Citi Bike docks, and Wi-Fi QR (done). All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
-4. Spotify per-person buttons.
+4. Spotify per-person switch. Done.
 5. AC control (IR or bridge).
 6. Scenes, idle screen, polish. Revisit hub vs direct.
 
 ## Decided
 
+- 2026-12-06: Spotify switch built as two sides that act like a switch, with a "?" when unknown (over an hour since the last switch, or it failed). Reads who is on from a TV screenshot of the picker. Tested both directions from the phone.
 - 2026-12-06: TV keys go to the Fire TV remote's input device ("Amazon Fire TV Remote", found by name), not the IR receiver. The IR receiver's keylayout has no Home or OK; the remote's keylayout (`Vendor_0171_Product_0414.kl`) has every button. OK is code 96.
 - 2026-12-06: Factory reset is on hold until Isabel can enter the phone's PIN.
 - 2026-12-06: TV keys sent as raw IR receiver events (`sendevent` on `/dev/input/event0`) instead of `input keyevent`. `input` starts a Java process and took 2.3 to 3.7 s per press on the TV; raw events take about 0.45 s. Power is the remote's own power key now.
@@ -155,7 +157,6 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 ## Open decisions
 
 - When to factory reset the phone (needed for device owner mode). Needs Isabel's PIN.
-- Spotify: approve the one-button toggle above.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
 - Govee model, and whether it supports LAN control or needs the cloud API (a key stored outside git).

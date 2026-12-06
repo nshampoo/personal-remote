@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +40,8 @@ import com.shampoe.remote.core.Alert
 import com.shampoe.remote.core.Arrival
 import com.shampoe.remote.core.Dock
 import com.shampoe.remote.core.Places
+import com.shampoe.remote.core.SpotifySwitch
+import com.shampoe.remote.core.SpotifyUser
 import com.shampoe.remote.core.TvCommands
 import com.shampoe.remote.core.TvKey
 import com.shampoe.remote.core.minutesAway
@@ -52,6 +55,7 @@ import java.util.Date
 import java.util.Locale
 
 private const val OFFLINE = "Can't reach the internet"
+private const val SPOTIFY_FAILED = "Couldn't switch Spotify. Try again, or use the TV remote."
 private const val TV_UNREACHABLE = "Can't reach the TV. If it shows a prompt, choose Always allow."
 
 private enum class Overlay { Wifi, Alerts, Remote }
@@ -66,6 +70,11 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
     var bikesFailed by remember { mutableStateOf(false) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
     var tvMessage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val spotifyMemory = remember { SpotifyMemory(context) }
+    var spotifyLast by remember { mutableStateOf(spotifyMemory.last) }
+    var spotifyAt by remember { mutableLongStateOf(spotifyMemory.switchedAt) }
+    var spotifySwitchingTo by remember { mutableStateOf<SpotifyUser?>(null) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -102,6 +111,19 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
     val govee = { tvMessage = GOVEE_NOT_READY }
 
     val nowSeconds = nowMillis / 1000
+    val spotifyKnown = SpotifySwitch.known(spotifyLast, spotifyAt, nowSeconds)
+    fun pickSpotify(user: SpotifyUser) {
+        if (user == spotifyKnown) return
+        spotifySwitchingTo = user
+        scope.launch {
+            val ok = runCatching { switchSpotify(tv, user, context.cacheDir) }.isSuccess
+            spotifyLast = if (ok) user else null
+            spotifyAt = System.currentTimeMillis() / 1000
+            spotifyMemory.save(spotifyLast, spotifyAt)
+            tvMessage = if (ok) null else SPOTIFY_FAILED
+            spotifySwitchingTo = null
+        }
+    }
     val ourAlerts = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
 
     Column(
@@ -123,6 +145,8 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
                 RemoteButton("Vol +", Modifier.weight(1f)) { key(TvKey.VolumeUp) }
                 GoveeKey(Modifier.weight(1f), govee)
             }
+            SpotifyToggle(spotifyKnown, spotifySwitchingTo, Modifier.fillMaxWidth(), ::pickSpotify)
+            if (spotifySwitchingTo != null) Text("Switching Spotify on the TV, about 20 seconds", color = Dim, fontSize = 15.sp)
             RemoteButton("Open remote", Modifier.fillMaxWidth()) { overlay = Overlay.Remote }
             tvMessage?.let { Text(it, color = AlertText, fontSize = 15.sp) }
         }

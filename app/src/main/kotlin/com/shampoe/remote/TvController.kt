@@ -27,15 +27,23 @@ class TvController(private val keyDir: File) {
         ?: Dadb.create(Places.TV_HOST, Places.TV_PORT, keyPair(), connectTimeout = 5_000, socketTimeout = 10_000)
             .also { connection = it }
 
-    suspend fun run(command: String): String = withContext(serial) {
+    private suspend fun <T> withTv(block: (Dadb) -> T): T = withContext(serial) {
         try {
-            connect().shell(command).output
+            block(connect())
         } catch (e: Exception) {
             // Connections go stale when the TV sleeps or the Wi-Fi blips: reconnect once.
             runCatching { connection?.close() }
             connection = null
-            connect().shell(command).output
+            block(connect())
         }
+    }
+
+    suspend fun run(command: String): String = withTv { it.shell(command).output }
+
+    // Saves a PNG of what the TV is showing to `into`.
+    suspend fun screenshot(into: File) = withTv {
+        it.shell("screencap -p /sdcard/remote-shot.png")
+        it.pull(into, "/sdcard/remote-shot.png")
     }
 
     suspend fun key(key: TvKey) {

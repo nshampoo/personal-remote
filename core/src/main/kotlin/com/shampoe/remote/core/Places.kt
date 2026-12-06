@@ -11,11 +11,12 @@ object Places {
     // Reserve this IP for the TV on the router so it never changes.
     const val TV_HOST = "192.168.1.189"
     const val TV_PORT = 5555
-    // The TV's built-in IR receiver. Present from boot, so its event number stays put.
+    // The Fire TV remote's input device. Keys are sent to it; see TvCommands.
     const val TV_REMOTE_NAME = "Amazon Fire TV Remote"
     const val TV_INPUT_FALLBACK = "/dev/input/event4"
+    const val SPOTIFY_PACKAGE = "com.spotify.tv.android"
     val TV_APPS = listOf(
-        TvApp("Spotify", "com.spotify.tv.android/.SpotifyTVActivity"),
+        TvApp("Spotify", "$SPOTIFY_PACKAGE/.SpotifyTVActivity"),
         TvApp("Netflix", "com.netflix.ninja/.MainActivity"),
         TvApp("YouTube", "com.amazon.firetv.youtube/dev.cobalt.app.MainActivity"),
         TvApp("YouTube TV", "com.amazon.firetv.youtube.tv/dev.cobalt.app.MainActivity"),
