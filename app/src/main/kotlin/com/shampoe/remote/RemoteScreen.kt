@@ -123,7 +123,7 @@ private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RemoteButton("Play/Pause", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.PlayPause)) } }
+            RemoteButton("Play", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.PlayPause)) } }
             RemoteButton("Home", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Home)) } }
             RemoteButton("Back", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Back)) } }
             RemoteButton("Wi-Fi", Modifier.weight(1f), onClick = onWifi)

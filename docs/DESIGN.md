@@ -106,7 +106,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
-2. Info panels: subway arrivals, 1/2/3 alerts, and Citi Bike docks (done), Wi-Fi QR (next). All read-only public data, no device control, a good first win.
+2. Info panels: subway arrivals, 1/2/3 alerts, Citi Bike docks, and Wi-Fi QR (done). All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
 4. Spotify per-person buttons.
 5. AC control (IR or bridge).
@@ -114,6 +114,8 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: Added `zxing-core` 3.5.4 for the Wi-Fi QR and `dadb` 2.0.0 for ADB from the phone. Wi-Fi name and password come from the gitignored `local.properties` (`wifi.ssid`, `wifi.password`) and are baked into the APK, never into git.
+- 2026-12-06: First TV buttons: power toggle, volume, mute, app launchers, play, home, back. `dadb` verified against the TV from the Mac.
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
 - 2026-12-06: TV is a Fire TV Edition smart TV on Fire OS 7, so ADB should work. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
 - 2026-12-06: Phone is a Galaxy A05s on Android 15. Stock Android kiosk, no custom ROM.
@@ -131,8 +133,6 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 - When to factory reset the phone (needed for device owner mode).
 - AC units: brand, window vs mini-split, any Wi-Fi.
-- Wi-Fi QR code: hand-write a QR encoder or add a library (zxing core).
-- How the phone app speaks ADB. The phone has no `adb` binary, so the app needs the ADB protocol (TCP plus RSA key auth): a Kotlin library such as `dadb` (a dependency to approve) or our own small implementation.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
 - Govee model, and whether it supports LAN control or needs the cloud API (a key stored outside git).
 - Buzzer: intercom model, and what hardware can safely connect to it.
