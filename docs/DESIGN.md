@@ -32,21 +32,41 @@ Leaning: start Direct for the first one or two devices, to learn how each protoc
 - Pure logic (scenes, device commands, Spotify account switching) in a plain Kotlin module with unit tests.
 - No server, no AWS, no cost in phase 1.
 
+### Stock Android kiosk setup (option A)
+
+1. Factory reset. Skip adding a Google account (device owner mode requires no accounts on the phone).
+2. Enable Developer options and USB debugging. Install our APK from the Mac with `adb install`.
+3. Make the app device owner: `adb shell dpm set-device-owner <package>/.AdminReceiver`.
+4. As device owner the app can, without prompts: enter lock task mode (no status bar, home, or recents), stay awake while plugged in, skip the lock screen, and start on boot.
+5. Our app also declares itself a home launcher, so pressing home always comes back to it.
+
+Escape hatch: a hidden gesture plus PIN in our app calls `stopLockTask()`. Removing device owner needs `adb` or a factory reset.
+
+Battery: a phone on a charger 24/7 can swell its battery. Use a charge limit if the phone has one, check it now and then, and keep it on an open stand.
+
+## TV: Fire TV
+
+Fire TV models that run Fire OS are Android underneath and accept ADB over the network (Developer options, ADB debugging, port 5555, approve the Mac or phone once). Over ADB we can send any remote key, launch apps like Spotify, and use HDMI-CEC to turn the TV on and off. Some 2025 models (for example Fire TV Stick 4K Select) run Vega OS, which is Linux-based, and ADB may not work. Need the exact model.
+
+Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged into one account. See Known risks.
+
 ## Feature ideas
 
-From you:
+Wanted:
 - TV + Spotify switch: one button per person, plays their Spotify on the TV.
 - AC units: on/off, temperature, mode.
+- Nearby subway arrivals (MTA GTFS-realtime feeds, free).
+- Nearby Citi Bike dock counts, bikes and e-bikes (Citi Bike GBFS feed, free, no key).
+- Guest Wi-Fi QR code.
 
 More ideas:
 - Scenes: "Movie night" (TV on, lights dim, AC to 70), "Leaving" (everything off), "Bedtime".
 - Lights and smart plugs (Hue, Kasa, Govee).
 - Now playing screen with album art and play/pause/skip, whoever's account it is.
 - Volume knob: use the phone's physical volume buttons for TV volume.
-- Idle screen: clock, weather, MTA train arrivals, Citi Bike dock counts nearby.
+- Idle screen: clock and weather around the subway and Citi Bike panels.
 - Kitchen timers and a shared grocery list.
 - Wake-on-LAN for a PC, or run a Shortcut on the Mac.
-- Guest Wi-Fi QR code on screen.
 - Doorbell or camera view.
 - Night mode: screen dims and goes red after a set hour.
 
@@ -60,19 +80,22 @@ More ideas:
 
 0. Gather facts: phone model and Android version, TV model, AC models. Test Spotify device switching by hand.
 1. Kiosk app skeleton on the phone: boots into our app, big buttons, screen always on.
-2. First real device: TV power and inputs.
-3. Spotify per-person buttons.
-4. AC control (IR or bridge).
-5. Scenes, idle screen, polish. Revisit hub vs direct.
+2. Info panels: subway arrivals, Citi Bike docks, Wi-Fi QR. All read-only public data, no device control, a good first win.
+3. Fire TV over ADB: power, inputs, launch Spotify.
+4. Spotify per-person buttons.
+5. AC control (IR or bridge).
+6. Scenes, idle screen, polish. Revisit hub vs direct.
 
 ## Decided
 
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
+- 2026-12-06: TV is a Fire TV. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
 
 ## Open decisions
 
 - Phone model and Android version. Does it have an IR blaster? Is LineageOS available for it?
-- TV brand and model, and how Spotify runs on it (built-in app, Chromecast, Apple TV).
+- Exact Fire TV model (Fire OS or Vega OS decides whether ADB works).
+- Which subway stations and Citi Bike docks count as near us.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Stack approval: Kotlin + Compose native app.
 - Direct vs Hub, and whether an always-on box is worth buying.
