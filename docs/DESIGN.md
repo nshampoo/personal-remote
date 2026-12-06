@@ -26,10 +26,12 @@ Recommendation: A now, B optional later. The interesting work is the remote itse
 
 Leaning: start Direct for the first one or two devices, to learn how each protocol works. Move to a Hub only if integrations pile up. Depends on the device models (see Open decisions).
 
-### Likely stack (pending approval)
+### Stack
 
-- Android app in Kotlin with Jetpack Compose, set as the home launcher.
-- Pure logic (scenes, device commands, Spotify account switching) in a plain Kotlin module with unit tests.
+- Android app in Kotlin with Jetpack Compose (`app/`), later set as the home launcher.
+- Pure logic in a plain Kotlin module (`core/`) with unit tests.
+- Gradle 9.8.2, AGP 9.5.0, Kotlin 2.4.21, Compose BOM 2026.11.01. compileSdk 37.2 (required by this Compose version), targetSdk 36, minSdk 26.
+- MTA protobuf is read by a small hand-written decoder in `core/`, not a protobuf library.
 - No server, no AWS, no cost in phase 1.
 
 ### Stock Android kiosk setup (option A)
@@ -96,13 +98,12 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 - **Spotify switching.** The Web API only controls devices registered to the account making the call. If the TV's Spotify app is logged into one account, the other account may not see it. Each person needs their own OAuth token, and only Premium accounts can control playback. Since Feb 2026 a Development Mode app needs a Premium owner and allows up to 5 users, which is enough for two. Needs a spike on the real TV before we build on it.
 - **AC control.** Window units and mini-splits usually only speak infrared. Our phone has no IR blaster, so this needs a Wi-Fi IR bridge (Broadlink RM4 mini, about $30) or a smart AC's cloud API.
-- **Protobuf for MTA.** The subway feed is protobuf, so the app needs a protobuf library (a dependency to approve) or a small hand-written decoder for the few fields we use.
 
 ## Phased plan
 
 0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
-1. Kiosk app skeleton on the phone: boots into our app, big buttons, screen always on.
-2. Info panels: subway arrivals and alerts, Citi Bike docks, Wi-Fi QR. All read-only public data, no device control, a good first win.
+1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
+2. Info panels: subway arrivals and Citi Bike docks (done), alerts and Wi-Fi QR (next). All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, launch Spotify, type from phone, now playing.
 4. Spotify per-person buttons.
 5. AC control (IR or bridge).
@@ -116,14 +117,16 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - 2026-12-06: Subway is 72 St 1/2/3 downtown. Citi Bike stations are Riverside Dr & W 72 St and W 70 St & Amsterdam Ave.
 - 2026-12-06: TV wakes and sleeps over ADB from standby.
 - 2026-12-06: Short term features: 1/2/3 alerts, Wi-Fi QR, type on TV from phone, now playing. NFC tags long term. No guest jukebox, Spotify Jams cover it.
+- 2026-12-06: Stack approved: Kotlin + Compose native app. Android Studio installed.
+- 2026-12-06: Hand-wrote the protobuf decoder instead of adding a library. Only a handful of GTFS-realtime fields are needed.
+- 2026-12-06: Phase 1 app built and installed on the phone. Subway decoding verified against the live feed. Phone still needs to join Wi-Fi.
 - 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed.
 
 ## Open decisions
 
 - When to factory reset the phone (needed for device owner mode).
-- Protobuf library vs hand-written decoder for the MTA feed.
 - AC units: brand, window vs mini-split, any Wi-Fi.
-- Stack approval: Kotlin + Compose native app.
+- Wi-Fi QR code: hand-write a QR encoder or add a library (zxing core).
 - How the phone app speaks ADB. The phone has no `adb` binary, so the app needs the ADB protocol (TCP plus RSA key auth): a Kotlin library such as `dadb` (a dependency to approve) or our own small implementation.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
 - Direct vs Hub, and whether an always-on box is worth buying.
