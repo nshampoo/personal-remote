@@ -20,7 +20,7 @@ enum class TvKey(val linuxCode: Int) {
     Select(96),
 }
 
-data class TvApp(val label: String, val component: String)
+data class TvApp(val label: String, val component: String, val favorite: Boolean = false)
 
 object TvCommands {
     // `input keyevent` starts a Java process and takes 2-4 s on the TV. Writing raw events to the

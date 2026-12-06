@@ -70,4 +70,8 @@ private fun readEventTime(event: ProtoReader): Long? {
 fun upcoming(arrivals: List<Arrival>, nowSeconds: Long, limit: Int = 6): List<Arrival> =
     arrivals.filter { it.epochSeconds >= nowSeconds }.sortedBy { it.epochSeconds }.take(limit)
 
+// Next trains on `routes` only, e.g. the 1 local or the 2/3 express.
+fun upcomingOn(arrivals: List<Arrival>, routes: Set<String>, nowSeconds: Long, limit: Int = 3): List<Arrival> =
+    upcoming(arrivals.filter { it.route in routes }, nowSeconds, limit)
+
 fun minutesAway(arrival: Arrival, nowSeconds: Long): Long = (arrival.epochSeconds - nowSeconds) / 60

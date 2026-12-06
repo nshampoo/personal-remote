@@ -80,4 +80,12 @@ class SubwayTest {
         assertEquals(2, minutesAway(Arrival("1", 1179), nowSeconds = 1000))
         assertEquals(0, minutesAway(Arrival("1", 1030), nowSeconds = 1000))
     }
+
+    @Test
+    fun upcomingOnKeepsOnlyThoseRoutes() {
+        val list = listOf(Arrival("2", 200), Arrival("1", 150), Arrival("3", 300), Arrival("1", 50), Arrival("1", 400))
+        assertEquals(listOf(150L, 400L), upcomingOn(list, setOf("1"), nowSeconds = 100).map { it.epochSeconds })
+        assertEquals(listOf("2", "3"), upcomingOn(list, setOf("2", "3"), nowSeconds = 100).map { it.route })
+        assertEquals(1, upcomingOn(list, setOf("2", "3"), nowSeconds = 100, limit = 1).size)
+    }
 }

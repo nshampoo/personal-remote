@@ -111,9 +111,9 @@ fun Label(text: String, color: Color = TileMuted, modifier: Modifier = Modifier)
     Text(text, color = color, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = modifier)
 
 @Composable
-fun Chip(modifier: Modifier = Modifier, horizontal: Int = 12, content: @Composable () -> Unit) {
+fun Chip(modifier: Modifier = Modifier, horizontal: Int = 12, vertical: Int = 7, content: @Composable () -> Unit) {
     Row(
-        modifier.clip(CircleShape).background(ChipBg).padding(horizontal = horizontal.dp, vertical = 7.dp),
+        modifier.clip(CircleShape).background(ChipBg).padding(horizontal = horizontal.dp, vertical = vertical.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) { content() }

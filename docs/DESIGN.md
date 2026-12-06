@@ -138,6 +138,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: TV app list is hard-coded from the TV's LEANBACK_LAUNCHER activities (22 apps, system ones like AirPlay left out) rather than read live over ADB. It rarely changes, and favorites and brand colors are picked by hand anyway.
 - 2026-12-06: App restyled to the Candy design in docs/UX.md. Tokens in `Theme.kt`, shared tiles, keys, and sheets in `Ui.kt`.
 - 2026-12-06: Match TV button recalls a Govee snapshot of camera mode, since the API's DreamView switch fails on the H6199.
 - 2026-12-06: Govee brightness is a slider that snaps to 10% steps and sends live while dragging (one request in flight, latest step wins).

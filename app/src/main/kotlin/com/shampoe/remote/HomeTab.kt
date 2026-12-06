@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,7 +30,8 @@ import com.shampoe.remote.core.SpotifyUser
 import com.shampoe.remote.core.TvKey
 import com.shampoe.remote.core.minutesAway
 import com.shampoe.remote.core.plainAlertText
-import com.shampoe.remote.core.upcoming
+import com.shampoe.remote.core.Places
+import com.shampoe.remote.core.upcomingOn
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -92,34 +92,40 @@ private fun SubwayTile(arrivals: List<Arrival>?, failed: Boolean, alertCount: In
                 }
             }
         }
-        val next = arrivals?.let { upcoming(it, nowSeconds, limit = 4) }
         when {
-            next == null -> TileMessage(if (failed) OFFLINE else "Loading")
-            next.isEmpty() -> TileMessage("No trains right now")
+            arrivals == null -> TileMessage(if (failed) OFFLINE else "Loading")
             else -> {
-                val first = next.first()
-                Row(Modifier.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RouteBullet(first.route, 64, ring = true)
-                    Spacer(Modifier.width(18.dp))
-                    Column {
-                        val m = minutesAway(first, nowSeconds)
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Rolling(if (m <= 0) "Now" else "$m", big(52.sp))
-                            if (m > 0) Text(" min", color = Ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
-                        }
-                        Text(
-                            "Arrives " + SimpleDateFormat("h:mm", Locale.US).format(Date(first.epochSeconds * 1000)),
-                            color = TileMuted, fontSize = 15.sp,
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (a in next.drop(1)) {
-                        Chip(Modifier.weight(1f), horizontal = 6) {
-                            RouteBullet(a.route, 28)
-                            Text(minutesText(minutesAway(a, nowSeconds)), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, softWrap = false)
-                        }
-                    }
+                ServiceRow("Local", upcomingOn(arrivals, Places.SUBWAY_LOCAL, nowSeconds), nowSeconds)
+                Box(Modifier.fillMaxWidth().height(1.dp).background(ChipBg))
+                ServiceRow("Express", upcomingOn(arrivals, Places.SUBWAY_EXPRESS, nowSeconds), nowSeconds)
+            }
+        }
+    }
+}
+
+// The next train on one service big, the two after it as chips.
+@Composable
+private fun ServiceRow(label: String, next: List<Arrival>, nowSeconds: Long) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        val first = next.firstOrNull()
+        if (first == null) {
+            Text("No $label trains", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            return@Row
+        }
+        RouteBullet(first.route, 52, ring = true)
+        Column(Modifier.padding(start = 16.dp).weight(1f)) {
+            val m = minutesAway(first, nowSeconds)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Rolling(if (m <= 0) "Now" else "$m", big(44.sp))
+                if (m > 0) Text(" min", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 3.dp))
+            }
+            Text(label, color = TileMuted, fontSize = 15.sp)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
+            for (a in next.drop(1)) {
+                Chip(horizontal = 6, vertical = 4) {
+                    RouteBullet(a.route, 24)
+                    Text(minutesText(minutesAway(a, nowSeconds)), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, softWrap = false)
                 }
             }
         }
