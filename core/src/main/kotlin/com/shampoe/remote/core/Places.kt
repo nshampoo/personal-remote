@@ -4,6 +4,9 @@ object Places {
     const val SUBWAY_FEED = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs"
     const val SUBWAY_STOP = "123S"
     const val SUBWAY_LABEL = "72 St downtown"
+    const val SUBWAY_ALERTS = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json"
+    const val SUBWAY_STATION = "123"
+    val SUBWAY_ROUTES = setOf("1", "2", "3")
 
     const val BIKE_STATUS = "https://gbfs.citibikenyc.com/gbfs/en/station_status.json"
     val BIKE_STATIONS = listOf(
