@@ -7,6 +7,14 @@ enum class TvKey(val keycode: String) {
     PlayPause("KEYCODE_MEDIA_PLAY_PAUSE"),
     Home("KEYCODE_HOME"),
     Back("KEYCODE_BACK"),
+    Menu("KEYCODE_MENU"),
+    Rewind("KEYCODE_MEDIA_REWIND"),
+    FastForward("KEYCODE_MEDIA_FAST_FORWARD"),
+    Up("KEYCODE_DPAD_UP"),
+    Down("KEYCODE_DPAD_DOWN"),
+    Left("KEYCODE_DPAD_LEFT"),
+    Right("KEYCODE_DPAD_RIGHT"),
+    Select("KEYCODE_DPAD_CENTER"),
 }
 
 data class TvApp(val label: String, val component: String)

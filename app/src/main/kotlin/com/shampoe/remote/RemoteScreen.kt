@@ -1,5 +1,6 @@
 package com.shampoe.remote
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,21 +14,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,13 +49,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Background = Color(0xFF0E0E10)
-private val Card = Color(0xFF1C1C20)
-private val Dim = Color(0xFF9A9AA2)
-private val Red123 = Color(0xFFEE352E)
-private val AlertBg = Color(0xFF3A2E12)
-private val AlertText = Color(0xFFFFD27A)
 private const val OFFLINE = "Can't reach the internet"
+private const val TV_UNREACHABLE = "Can't reach the TV. If it shows a prompt, choose Always allow."
+
+private enum class Overlay { Wifi, Alerts, Remote }
 
 @Composable
 fun RemoteScreen(tv: TvController) {
@@ -63,8 +61,9 @@ fun RemoteScreen(tv: TvController) {
     var docks by remember { mutableStateOf<List<Dock>?>(null) }
     var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
     var subwayFailed by remember { mutableStateOf(false) }
-    var showWifi by remember { mutableStateOf(false) }
     var bikesFailed by remember { mutableStateOf(false) }
+    var overlay by remember { mutableStateOf<Overlay?>(null) }
+    var tvMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -91,59 +90,62 @@ fun RemoteScreen(tv: TvController) {
         }
     }
 
+    val scope = rememberCoroutineScope()
+    fun send(action: suspend () -> Unit) {
+        scope.launch {
+            tvMessage = runCatching { action() }.exceptionOrNull()?.let { TV_UNREACHABLE }
+        }
+    }
+    fun key(k: TvKey) = send { tv.run(TvCommands.key(k)) }
+    val govee = { tvMessage = GOVEE_NOT_READY }
+
+    val nowSeconds = nowMillis / 1000
+    val ourAlerts = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
+
     Column(
         Modifier.fillMaxSize().background(Background).verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Clock(nowMillis, Modifier.weight(1f))
-            RemoteButton("Wi-Fi", Modifier.width(110.dp)) { showWifi = true }
+            RemoteButton("Wi-Fi", Modifier.width(110.dp)) { overlay = Overlay.Wifi }
         }
-        Subway(arrivals, alerts, nowMillis / 1000, subwayFailed)
+        Subway(arrivals, ourAlerts.size, nowSeconds, subwayFailed) { overlay = Overlay.Alerts }
         Bikes(docks, bikesFailed)
-        TvPanel(tv)
-    }
-    if (showWifi) WifiQrOverlay(onClose = { showWifi = false })
-}
-
-@Composable
-private fun TvPanel(tv: TvController) {
-    val scope = rememberCoroutineScope()
-    var error by remember { mutableStateOf<String?>(null) }
-    fun send(action: suspend () -> Unit) {
-        scope.launch {
-            error = runCatching { action() }.exceptionOrNull()?.let { "Can't reach the TV. If it shows a prompt, choose Always allow." }
-        }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionTitle("TV")
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RemoteButton("Power", Modifier.weight(1f)) { send { tv.togglePower() } }
-            RemoteButton("Vol -", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.VolumeDown)) } }
-            RemoteButton("Vol +", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.VolumeUp)) } }
-            RemoteButton("Mute", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Mute)) } }
-        }
-        Places.TV_APPS.chunked(3).forEach { row ->
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTitle("TV")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { app ->
-                    RemoteButton(app.label, Modifier.weight(1f)) { send { tv.run(TvCommands.launch(app)) } }
-                }
+                RemoteButton("Power", Modifier.weight(1f), PowerRed) { send { tv.togglePower() } }
+                RemoteButton("Vol -", Modifier.weight(1f)) { key(TvKey.VolumeDown) }
+                RemoteButton("Vol +", Modifier.weight(1f)) { key(TvKey.VolumeUp) }
+                GoveeKey(Modifier.weight(1f), govee)
             }
+            RemoteButton("Open remote", Modifier.fillMaxWidth()) { overlay = Overlay.Remote }
+            tvMessage?.let { Text(it, color = AlertText, fontSize = 15.sp) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RemoteButton("Play", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.PlayPause)) } }
-            RemoteButton("Home", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Home)) } }
-            RemoteButton("Back", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Back)) } }
-        }
-        error?.let { Text(it, color = AlertText, fontSize = 15.sp) }
+    }
+
+    BackHandler(enabled = overlay != null) { overlay = null }
+    when (overlay) {
+        Overlay.Wifi -> WifiQrOverlay(onClose = { overlay = null })
+        Overlay.Alerts -> AlertsOverlay(ourAlerts, onClose = { overlay = null })
+        Overlay.Remote -> TvRemote(
+            onKey = ::key,
+            onPower = { send { tv.togglePower() } },
+            onApp = { app -> send { tv.run(TvCommands.launch(app)) } },
+            onGovee = govee,
+            error = tvMessage,
+            onClose = { overlay = null },
+        )
+        null -> {}
     }
 }
 
 @Composable
-private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun RemoteButton(label: String, modifier: Modifier, background: Color = Card, onClick: () -> Unit) {
     Box(
-        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(16.dp)).background(background).clickable(onClick = onClick).padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -161,14 +163,17 @@ private fun Clock(nowMillis: Long, modifier: Modifier) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, color = Dim, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 10.dp))
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = Dim, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = modifier.padding(bottom = 10.dp))
 }
 
 @Composable
-private fun Subway(arrivals: List<Arrival>?, alerts: List<Alert>, nowSeconds: Long, failed: Boolean) {
+private fun Subway(arrivals: List<Arrival>?, alertCount: Int, nowSeconds: Long, failed: Boolean, onAlerts: () -> Unit) {
     Column {
-        SectionTitle(Places.SUBWAY_LABEL)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionTitle(Places.SUBWAY_LABEL, Modifier.weight(1f))
+            if (alertCount > 0) AlertBadge(alertCount, onAlerts)
+        }
         val next = arrivals?.let { upcoming(it, nowSeconds, limit = 4) }
         Row(Modifier.fillMaxWidth().background(Card, RoundedCornerShape(20.dp)).padding(vertical = 16.dp, horizontal = 8.dp)) {
             when {
@@ -177,23 +182,39 @@ private fun Subway(arrivals: List<Arrival>?, alerts: List<Alert>, nowSeconds: Lo
                 else -> next.forEach { ArrivalCell(it, minutesAway(it, nowSeconds), Modifier.weight(1f)) }
             }
         }
-        val ours = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
-        if (ours.isNotEmpty()) {
-            Column(
-                Modifier.fillMaxWidth().padding(top = 10.dp).background(AlertBg, RoundedCornerShape(16.dp)).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ours.take(3).forEach { AlertLine(it) }
-            }
-        }
     }
 }
 
 @Composable
-private fun AlertLine(alert: Alert) {
-    Column {
-        if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        Text(plainAlertText(alert.text), color = Color.White, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun AlertBadge(count: Int, onClick: () -> Unit) {
+    Row(
+        Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(AlertBg).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(18.dp).clip(CircleShape).background(AlertText), contentAlignment = Alignment.Center) {
+            Text("!", color = AlertBg, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(if (count == 1) "1 alert" else "$count alerts", color = AlertText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun AlertsOverlay(alerts: List<Alert>, onClose: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(Background).clickable(onClick = onClose).verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("1/2/3 alerts", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+        Text("Tap anywhere to close", color = Dim, fontSize = 15.sp)
+        alerts.forEach { alert ->
+            Column(Modifier.fillMaxWidth().background(AlertBg, RoundedCornerShape(16.dp)).padding(16.dp)) {
+                if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(plainAlertText(alert.text), color = Color.White, fontSize = 18.sp)
+            }
+        }
     }
 }
 

@@ -114,6 +114,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: Full-screen TV remote: D-pad with OK, back, home, menu, rewind, play/pause, fast forward, volume rocker, mute, power, and brand-colored app keys. Icons are drawn in code, no icon library. Subway alerts collapsed into a badge that opens a list. Govee button is a placeholder with a red cross until Govee control is built.
 - 2026-12-06: Added `zxing-core` 3.5.4 for the Wi-Fi QR and `dadb` 2.0.0 for ADB from the phone. Wi-Fi name and password come from the gitignored `local.properties` (`wifi.ssid`, `wifi.password`) and are baked into the APK, never into git.
 - 2026-12-06: Phone on Wi-Fi, time zone set to New York. Subway, alerts, Citi Bike, and the Wi-Fi QR verified live on the phone. Layout compacted to fit one screen.
 - 2026-12-06: First TV buttons: power toggle, volume, mute, app launchers, play, home, back. `dadb` verified against the TV from the Mac.
