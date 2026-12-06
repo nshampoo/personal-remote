@@ -46,6 +46,8 @@ Battery: a phone on a charger 24/7 can swell its battery. Use a charge limit if 
 
 ## TV: Fire TV
 
+Our TV is a smart TV with Fire TV built in (Fire TV Edition, model AMZ_K24NE5_4k65M600A, Fire OS 7, which is based on Android 9), not a stick. The TV itself runs Fire OS, so ADB controls the whole TV: power, volume, and HDMI inputs, with no CEC needed for the TV itself.
+
 Fire TV models that run Fire OS are Android underneath and accept ADB over the network (Developer options, ADB debugging, port 5555, approve the Mac or phone once). Over ADB we can send any remote key, launch apps like Spotify, and use HDMI-CEC to turn the TV on and off. Some 2025 models (for example Fire TV Stick 4K Select) run Vega OS, which is Linux-based, and ADB may not work. Need the exact model.
 
 Setup checklist:
@@ -54,7 +56,7 @@ Setup checklist:
 - Turn on HDMI-CEC on both the Fire TV and the TV (the TV may call it Anynet+, SimpLink, Bravia Sync, etc.).
 - Approve the first ADB connection on screen, with "always allow".
 
-To verify early: TV volume over CEC (may only change Fire TV volume), whether ADB stays reachable after the Fire TV sleeps, and whether the Spotify app is still supported on this model.
+To verify early: whether ADB stays reachable after the Fire TV sleeps, and whether the Spotify app is still supported on this model.
 
 Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged into one account. See Known risks.
 
@@ -97,12 +99,11 @@ More ideas:
 ## Decided
 
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
-- 2026-12-06: TV is a Fire TV. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
+- 2026-12-06: TV is a Fire TV Edition smart TV on Fire OS 7, so ADB should work. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
 
 ## Open decisions
 
 - Phone model and Android version. Does it have an IR blaster? Is LineageOS available for it?
-- Exact Fire TV model (Fire OS or Vega OS decides whether ADB works).
 - Which subway stations and Citi Bike docks count as near us.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Stack approval: Kotlin + Compose native app.
