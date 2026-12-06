@@ -9,7 +9,7 @@ Mockups: [ux/mockups.html](ux/mockups.html). Open it in a browser and use the sw
 ## Principles
 
 - Color means something. Each kind of thing has one color everywhere: subway warm red, Citi Bike blue, TV and music purple to pink, lights amber, Wi-Fi green.
-- One big number per tile. The next train, bikes at each dock. Read it from the couch without walking over.
+- One big number per tile. The next train, e-bikes at each dock (classic bikes and open docks are the small line). Read it from the couch without walking over.
 - Big targets. Nothing smaller than 56 dp to tap. Primary actions 64 dp or more.
 - Few words. Labels, not sentences. Errors are one short line.
 - Calm at night. When the room is dark, only the clock and next train stay, in dim red.
@@ -107,6 +107,7 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 - 2026-12-06: Lights are a button on the Remote, not a tab. There is one set (behind the TV), so they belong with the TV. Revisit if more lights are added.
 - 2026-12-06: Each category has one color across the app.
 - 2026-12-06: Theme is A · Candy.
+- 2026-12-06: Citi Bike tiles lead with e-bikes.
 
 ## Open decisions
 
