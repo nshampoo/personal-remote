@@ -99,16 +99,12 @@ The Govee button opens a panel: On/Off, Match TV, a brightness slider in 10% ste
 
 ## Feature ideas
 
+Done: downtown 1/2/3 arrivals at 72 St, 1/2/3 service alerts, Citi Bike docks at the two nearby stations, guest Wi-Fi QR, TV remote and power, TV app grid (favorites first), Spotify per-person switch, Govee TV lights.
+
 Short term:
-- 1/2/3 service alerts: a small notice on the subway panel when something affects our trains.
-- Guest Wi-Fi QR code button.
-- Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`.
-- TV app grid: every TV app as a tile on the phone, one tap to switch. The list comes from the TV over ADB (apps with a `LEANBACK_LAUNCHER` activity), favorites pinned first, the current app highlighted. Each tile can have a search action that opens search and hands off to the phone keyboard.
+- Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`. App tiles could get a search action that opens search and hands off to the phone keyboard.
 - Now playing widget. First try `dumpsys media_session` over ADB, which could cover Netflix and YouTube as well as Spotify with no tokens. Fall back to the Spotify Web API.
-- Govee lights behind the TV: on/off, color, brightness, and a movie mode. Govee has a local LAN API (UDP, turned on per device in the Govee app, not every model supports it) and a cloud API with a free key. Prefer LAN if our model supports it.
-- Downtown 1/2/3 arrivals at 72 St.
-- Bikes, e-bikes, and open docks at the two nearby Citi Bike stations.
-- TV + Spotify switch: one button per person, plays their Spotify on the TV.
+- HDMI input switching.
 - AC units: on/off, temperature, mode.
 
 Long term:
@@ -130,8 +126,8 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 0. Gather facts: phone, TV, AC models (phone and TV done). Spotify switching spike done.
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
-2. Info panels: subway arrivals, 1/2/3 alerts, Citi Bike docks, and Wi-Fi QR (done). All read-only public data, no device control, a good first win.
-3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
+2. Info panels: subway arrivals, 1/2/3 alerts, Citi Bike docks, and Wi-Fi QR. Done.
+3. Fire TV over ADB: power, remote keys, and app grid done. Left: inputs, type from phone, now playing.
 4. Spotify per-person switch. Done.
 5. AC control (IR or bridge).
 6. Scenes, idle screen, polish. Revisit hub vs direct.
