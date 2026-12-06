@@ -115,6 +115,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 ## Decided
 
 - 2026-12-06: Added `zxing-core` 3.5.4 for the Wi-Fi QR and `dadb` 2.0.0 for ADB from the phone. Wi-Fi name and password come from the gitignored `local.properties` (`wifi.ssid`, `wifi.password`) and are baked into the APK, never into git.
+- 2026-12-06: Phone on Wi-Fi, time zone set to New York. Subway, alerts, Citi Bike, and the Wi-Fi QR verified live on the phone. Layout compacted to fit one screen.
 - 2026-12-06: First TV buttons: power toggle, volume, mute, app launchers, play, home, back. `dadb` verified against the TV from the Mac.
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
 - 2026-12-06: TV is a Fire TV Edition smart TV on Fire OS 7, so ADB should work. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
