@@ -1,6 +1,7 @@
 package com.shampoe.remote
 
-import android.view.HapticFeedbackConstants
+import android.os.VibrationEffect
+import android.os.Vibrator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -35,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +54,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -61,12 +63,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 
-// Clip, haptic tick, and a brief lighten while pressed, like a physical key.
+// Clip, a buzz on touch-down, and a brief lighten while pressed, like a physical key.
+// The system haptic (performHapticFeedback) never reached this phone's motor, and the motor has
+// no strength control, so we run it directly for a fixed time.
 @OptIn(ExperimentalFoundationApi::class)
 fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
-    val view = LocalView.current
+    val vibrator = LocalContext.current.getSystemService(Vibrator::class.java)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (pressed) vibrator?.vibrate(VibrationEffect.createOneShot(TAP_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE))
+    }
     clip(shape)
         .drawWithContent {
             drawContent()
@@ -76,11 +83,11 @@ fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () 
             interactionSource = source,
             indication = null,
             onLongClick = onLongClick,
-        ) {
-            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-            onClick()
-        }
+            onClick = onClick,
+        )
 }
+
+private const val TAP_MILLIS = 35L
 
 // A category-colored card with a faint circle in one corner for depth.
 @Composable
