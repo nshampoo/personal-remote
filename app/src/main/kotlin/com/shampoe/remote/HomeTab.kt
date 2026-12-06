@@ -1,6 +1,5 @@
 package com.shampoe.remote
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,14 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,13 +44,8 @@ fun HomeTab(data: HomeData, actions: Actions) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 30.dp, bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        val context = LocalContext.current
-        val prefs = remember { context.getSharedPreferences("home", Context.MODE_PRIVATE) }
-        var map by remember { mutableStateOf(prefs.getBoolean("map", false)) }
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.Bottom) {
             Clock(data.nowMillis, Modifier.weight(1f).press(RoundedCornerShape(12.dp), onLongClick = actions.unlock) {})
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LayoutSwitch(map) { map = it; prefs.edit().putBoolean("map", it).apply() }
             Row(
                 Modifier.press(RoundedCornerShape(20.dp), onClick = actions.wifi).background(gradient(WifiColors))
                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -66,14 +55,8 @@ fun HomeTab(data: HomeData, actions: Actions) {
                 GlyphIcon(Glyph.Qr, Ink)
                 Text("Wi-Fi", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
-            }
         }
-        if (map) {
-            MapTile(data.arrivals, data.docks, data.alerts.size, data.nowMillis / 1000, actions.alerts)
-        } else {
-            SubwayTile(data.arrivals, data.subwayFailed, data.alerts.size, data.nowMillis / 1000, actions.alerts)
-            BikeTiles(data.docks, data.bikesFailed)
-        }
+        MapTile(data.arrivals, data.docks, data.alerts.size, data.nowMillis / 1000, actions.alerts, actions.subway, actions.bikes)
         SpotifyTile(data.spotifyShown, data.spotifySwitching, actions.spotify)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val k = Modifier.weight(1f).height(64.dp)
@@ -81,22 +64,6 @@ fun HomeTab(data: HomeData, actions: Actions) {
             Key(k, onClick = { actions.key(TvKey.VolumeDown) }) { GlyphIcon(Glyph.Minus, Ink) }
             Key(k, onClick = { actions.key(TvKey.VolumeUp) }) { GlyphIcon(Glyph.Plus, Ink) }
             Key(k, gradient(LightsColors), onClick = actions.lights) { GlyphIcon(Glyph.Bulb, Ink) }
-        }
-    }
-}
-
-// A/B test: the subway and bike tiles, or one map with pins.
-@Composable
-private fun LayoutSwitch(map: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.background(Surface, CircleShape).padding(3.dp)) {
-        for ((label, value) in listOf("Tiles" to false, "Map" to true)) {
-            val on = map == value
-            Box(
-                Modifier.press(CircleShape) { onChange(value) }.background(if (on) Surface2 else Color.Transparent)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            ) {
-                Text(label, color = if (on) Ink else Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            }
         }
     }
 }
@@ -112,8 +79,9 @@ private fun Clock(nowMillis: Long, modifier: Modifier) {
 
 private fun minutesText(m: Long) = if (m <= 0) "Now" else "$m min"
 
+// Full tiles, opened from the map's cards.
 @Composable
-private fun SubwayTile(arrivals: List<Arrival>?, failed: Boolean, alertCount: Int, nowSeconds: Long, onAlerts: () -> Unit) {
+fun SubwayTile(arrivals: List<Arrival>?, failed: Boolean, alertCount: Int, nowSeconds: Long, onAlerts: () -> Unit) {
     Tile(SubwayColors, Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
             Label("72 St · Downtown", modifier = Modifier.weight(1f))
@@ -169,7 +137,7 @@ private fun ColumnScope.TileMessage(text: String) =
     Text(text, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 18.dp))
 
 @Composable
-private fun BikeTiles(docks: List<Dock>?, failed: Boolean) {
+fun BikeTiles(docks: List<Dock>?, failed: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (docks.isNullOrEmpty()) {
             Tile(BikeColors, Modifier.weight(1f), padding = 16) {

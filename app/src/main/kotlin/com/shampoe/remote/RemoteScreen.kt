@@ -53,7 +53,7 @@ private const val GOVEE_NOT_READY = "Lights aren't set up: add govee.apiKey"
 private const val IDLE_MILLIS = 60_000L
 
 enum class Tab { Home, Remote, Apps }
-private enum class Overlay { Wifi, Alerts, Lights }
+private enum class Overlay { Wifi, Alerts, Lights, Subway, Bikes }
 
 // Everything the Home tab shows.
 data class HomeData(
@@ -75,6 +75,8 @@ class Actions(
     val lights: () -> Unit,
     val wifi: () -> Unit,
     val alerts: () -> Unit,
+    val subway: () -> Unit,
+    val bikes: () -> Unit,
     val unlock: () -> Unit,
 )
 
@@ -164,6 +166,8 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
         lights = { if (goveeClient.configured) overlay = Overlay.Lights else message = GOVEE_NOT_READY },
         wifi = { overlay = Overlay.Wifi },
         alerts = { overlay = Overlay.Alerts },
+        subway = { overlay = Overlay.Subway },
+        bikes = { overlay = Overlay.Bikes },
         unlock = onClockLongPress,
     )
     val home = HomeData(
@@ -204,6 +208,11 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
         }
 
         Sheet(overlay == Overlay.Alerts, onClose = { overlay = null }) { AlertsSheet(ourAlerts) }
+        // The map's cards open the full tiles.
+        Sheet(overlay == Overlay.Subway, onClose = { overlay = null }) {
+            SubwayTile(arrivals, subwayFailed, ourAlerts.size, nowSeconds) { overlay = Overlay.Alerts }
+        }
+        Sheet(overlay == Overlay.Bikes, onClose = { overlay = null }) { BikeTiles(docks, bikesFailed) }
         Sheet(overlay == Overlay.Lights, onClose = { overlay = null }) { LightsSheet(goveeClient) }
         AnimatedVisibility(overlay == Overlay.Wifi, enter = fadeIn(), exit = fadeOut()) {
             WifiQrOverlay(onClose = { overlay = null })

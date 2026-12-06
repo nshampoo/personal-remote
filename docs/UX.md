@@ -103,6 +103,7 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 ## Decided
 
+- 2026-12-06: Map won the A/B test. Home shows the map; the switch is gone. Tapping the subway card opens the full local/express tile in a sheet, and tapping a bike card opens both dock tiles.
 - 2026-12-06: A/B test on Home: a Tiles | Map switch (remembered across restarts). Map is a schematic of the blocks from Riverside to Amsterdam, 68th to 75th, drawn on the street grid, with home, the 72 St station (next 1 and next 2/3), and both bike docks (e-bikes, bikes, docks) pinned. Drawn in code: no map library, key, or tile server.
 - 2026-12-06: Subway tile shows two rows: the 1 (local) and the 2/3 (express), each with its next train big and the two after it as chips.
 - 2026-12-06: Apps tab lists every app on the TV, hard-coded from its launcher list. Nine favorites (picked from the TV's usage stats) as big tiles; the other 13 fold under "More apps". Moving an app between them is the `favorite` flag in `Places.TV_APPS`.
@@ -115,7 +116,6 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 ## Open decisions
 
-- Home layout: tiles or map. Keep the winner and drop the switch.
 - Font: Outfit, or another rounded geometric face.
 - Album art tint: hand-rolled average or `androidx.palette`.
 - How the room going dark is detected for night mode: light sensor or a fixed time.

@@ -62,7 +62,10 @@ private val ParkColor = Color(0xFF173A30)
 private val RiverColor = Color(0xFF16204A)
 
 @Composable
-fun MapTile(arrivals: List<Arrival>?, docks: List<Dock>?, alertCount: Int, nowSeconds: Long, onAlerts: () -> Unit) {
+fun MapTile(
+    arrivals: List<Arrival>?, docks: List<Dock>?, alertCount: Int, nowSeconds: Long,
+    onAlerts: () -> Unit, onSubway: () -> Unit, onBikes: () -> Unit,
+) {
     BoxWithConstraints(Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(28.dp)).background(Surface)) {
         val scale = maxWidth / (EAST - WEST)
         val north = -40f + (maxHeight / scale) / 2
@@ -110,7 +113,7 @@ fun MapTile(arrivals: List<Arrival>?, docks: List<Dock>?, alertCount: Int, nowSe
         Dot(x(STATION), y(STATION), MtaRed)
         Pin(x(STATION), y(STATION) - 12.dp, 0.5f, 1f) {
             Column(
-                Modifier.background(gradient(SubwayColors), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
+                Modifier.press(RoundedCornerShape(16.dp), onClick = onSubway).background(gradient(SubwayColors)).padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 for (routes in listOf(Places.SUBWAY_LOCAL, Places.SUBWAY_EXPRESS)) {
@@ -136,7 +139,7 @@ fun MapTile(arrivals: List<Arrival>?, docks: List<Dock>?, alertCount: Int, nowSe
             val below = spot.along < 0
             Dot(x(spot), y(spot), BikeColors[0])
             Pin(x(spot), y(spot) + if (below) 12.dp else (-12).dp, 0.5f, if (below) 0f else 1f) {
-                Column(Modifier.background(gradient(BikeColors), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                Column(Modifier.press(RoundedCornerShape(16.dp), onClick = onBikes).background(gradient(BikeColors)).padding(horizontal = 10.dp, vertical = 6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         GlyphIcon(Glyph.Bolt, Ink, 18.dp)
                         Text(

@@ -2,7 +2,7 @@
 
 Turn a spare Android phone into a dedicated home remote: one screen for the TV, music, AC, subway times, and Citi Bike.
 
-Status: phase 2. Three tabs. Home: downtown arrivals at 72 St (1 local, 2/3 express) with alerts, two nearby Citi Bike stations, the Spotify account switch, quick TV keys, and a guest Wi-Fi QR, with a Tiles | Map switch for the transit part. Remote: D-pad and TV keys over ADB, plus the Govee TV lights. Apps: every app on the TV, favorites first. See [docs/DESIGN.md](docs/DESIGN.md).
+Status: phase 2. Three tabs. Home: a map of the blocks around home with live pins for downtown trains at 72 St (1 local, 2/3 express), alerts, and two nearby Citi Bike docks (tap a pin for the full tile), plus the Spotify account switch, quick TV keys, and a guest Wi-Fi QR. Remote: D-pad and TV keys over ADB, plus the Govee TV lights. Apps: every app on the TV, favorites first. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Develop
 
