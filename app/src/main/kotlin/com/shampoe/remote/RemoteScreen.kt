@@ -27,10 +27,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shampoe.remote.core.Alert
 import com.shampoe.remote.core.Arrival
 import com.shampoe.remote.core.Dock
 import com.shampoe.remote.core.Places
 import com.shampoe.remote.core.minutesAway
+import com.shampoe.remote.core.plainAlertText
+import com.shampoe.remote.core.relevantAlerts
 import com.shampoe.remote.core.upcoming
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
@@ -41,6 +44,8 @@ private val Background = Color(0xFF0E0E10)
 private val Card = Color(0xFF1C1C20)
 private val Dim = Color(0xFF9A9AA2)
 private val Red123 = Color(0xFFEE352E)
+private val AlertBg = Color(0xFF3A2E12)
+private val AlertText = Color(0xFFFFD27A)
 private const val OFFLINE = "Can't reach the internet"
 
 @Composable
@@ -48,6 +53,7 @@ fun RemoteScreen() {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var arrivals by remember { mutableStateOf<List<Arrival>?>(null) }
     var docks by remember { mutableStateOf<List<Dock>?>(null) }
+    var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
     var subwayFailed by remember { mutableStateOf(false) }
     var bikesFailed by remember { mutableStateOf(false) }
 
@@ -65,6 +71,12 @@ fun RemoteScreen() {
     }
     LaunchedEffect(Unit) {
         while (true) {
+            runCatching { fetchAlerts() }.onSuccess { alerts = it }
+            delay(120_000)
+        }
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
             runCatching { fetchDocks() }.onSuccess { docks = it }.also { bikesFailed = it.isFailure }
             delay(60_000)
         }
@@ -75,7 +87,7 @@ fun RemoteScreen() {
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         Clock(nowMillis)
-        Subway(arrivals, nowMillis / 1000, subwayFailed)
+        Subway(arrivals, alerts, nowMillis / 1000, subwayFailed)
         Bikes(docks, bikesFailed)
     }
 }
@@ -95,7 +107,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun Subway(arrivals: List<Arrival>?, nowSeconds: Long, failed: Boolean) {
+private fun Subway(arrivals: List<Arrival>?, alerts: List<Alert>, nowSeconds: Long, failed: Boolean) {
     Column {
         SectionTitle(Places.SUBWAY_LABEL)
         val next = arrivals?.let { upcoming(it, nowSeconds) }
@@ -109,6 +121,16 @@ private fun Subway(arrivals: List<Arrival>?, nowSeconds: Long, failed: Boolean) 
                 else -> next.forEach { ArrivalRow(it, minutesAway(it, nowSeconds)) }
             }
         }
+        val ours = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
+        ours.forEach { AlertCard(it) }
+    }
+}
+
+@Composable
+private fun AlertCard(alert: Alert) {
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp).background(AlertBg, RoundedCornerShape(16.dp)).padding(16.dp)) {
+        if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(plainAlertText(alert.text), color = Color.White, fontSize = 18.sp)
     }
 }
 

@@ -104,7 +104,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
 1. App on the phone: full screen, screen always on, clock. Done. Kiosk lockdown waits for the factory reset.
-2. Info panels: subway arrivals and Citi Bike docks (done), alerts and Wi-Fi QR (next). All read-only public data, no device control, a good first win.
+2. Info panels: subway arrivals, 1/2/3 alerts, and Citi Bike docks (done), Wi-Fi QR (next). All read-only public data, no device control, a good first win.
 3. Fire TV over ADB: power, inputs, app grid, type from phone, now playing.
 4. Spotify per-person buttons.
 5. AC control (IR or bridge).
