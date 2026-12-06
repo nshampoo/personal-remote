@@ -32,7 +32,7 @@ A bottom tab bar with four tabs: Home, Remote, Apps, Lights. Everything else is 
 
 ## Themes
 
-Three directions are drawn in the mockups. **A · Candy** is the recommendation.
+Three directions are drawn in the mockups. **A · Candy** is the chosen one. B and C stay in the mockups for reference.
 
 - **A · Candy.** Deep ink-purple background, saturated gradient tiles, white text. The most colorful, and the dark background suits a screen that's on all evening.
 - **B · Daylight.** Warm cream background, pastel gradient tiles, dark text. Friendly in a bright room, but glares at night.
@@ -105,10 +105,10 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 - 2026-12-06: Bottom tab bar with Home, Remote, Apps, Lights. Overlays for alerts, Wi-Fi, now playing, typing.
 - 2026-12-06: Each category has one color across the app.
+- 2026-12-06: Theme is A · Candy.
 
 ## Open decisions
 
-- Theme: A, B, or C (or A by day and C at night).
 - Font: Outfit, or another rounded geometric face.
 - Album art tint: hand-rolled average or `androidx.palette`.
 - How the room going dark is detected for night mode: light sensor or a fixed time.
