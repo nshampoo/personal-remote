@@ -114,6 +114,9 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: TV keys sent as raw IR receiver events (`sendevent` on `/dev/input/event0`) instead of `input keyevent`. `input` starts a Java process and took 2.3 to 3.7 s per press on the TV; raw events take about 0.45 s. Power is the remote's own power key now.
+- 2026-12-06: Kiosk code in place (device owner, lock task, persistent home, no keyguard or status bar, stay awake on charger). Activates after the factory reset and `dpm set-device-owner`. Debug builds are `testOnly` so device owner can be removed without a reset. Escape hatch: long-press the clock.
+- 2026-12-06: Both Spotify accounts are signed in on the TV's Spotify app (it supports multiple accounts).
 - 2026-12-06: Phone paired with the TV (ADB key approved with Always allow). TV buttons confirmed working from the phone.
 - 2026-12-06: Full-screen TV remote: D-pad with OK, back, home, menu, rewind, play/pause, fast forward, volume rocker, mute, power, and brand-colored app keys. Icons are drawn in code, no icon library. Subway alerts collapsed into a badge that opens a list. Govee button is a placeholder with a red cross until Govee control is built.
 - 2026-12-06: Added `zxing-core` 3.5.4 for the Wi-Fi QR and `dadb` 2.0.0 for ADB from the phone. Wi-Fi name and password come from the gitignored `local.properties` (`wifi.ssid`, `wifi.password`) and are baked into the APK, never into git.

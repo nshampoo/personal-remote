@@ -17,6 +17,11 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         val tv = TvController(filesDir)
-        setContent { RemoteScreen(tv) }
+        setContent { RemoteScreen(tv, onClockLongPress = { Kiosk.unlock(this) }) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Kiosk.lock(this)
     }
 }

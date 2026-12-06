@@ -3,6 +3,7 @@ package com.shampoe.remote
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +57,7 @@ private const val TV_UNREACHABLE = "Can't reach the TV. If it shows a prompt, ch
 private enum class Overlay { Wifi, Alerts, Remote }
 
 @Composable
-fun RemoteScreen(tv: TvController) {
+fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var arrivals by remember { mutableStateOf<List<Arrival>?>(null) }
     var docks by remember { mutableStateOf<List<Dock>?>(null) }
@@ -108,7 +110,7 @@ fun RemoteScreen(tv: TvController) {
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Clock(nowMillis, Modifier.weight(1f))
+            Clock(nowMillis, Modifier.weight(1f).pointerInput(Unit) { detectTapGestures(onLongPress = { onClockLongPress() }) })
             RemoteButton("Wi-Fi", Modifier.width(110.dp)) { overlay = Overlay.Wifi }
         }
         Subway(arrivals, ourAlerts.size, nowSeconds, subwayFailed) { overlay = Overlay.Alerts }

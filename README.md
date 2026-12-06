@@ -23,11 +23,19 @@ wifi.password=YourPassword
 
 ## Deploy
 
-Install on the phone over USB with debugging on:
+Install on the phone over USB with debugging on (`-t` because debug builds are test-only, which keeps kiosk mode removable):
 
 ```
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 ```
+
+Kiosk mode, once, on a freshly reset phone with no accounts added:
+
+```
+adb shell dpm set-device-owner com.shampoe.remote/.AdminReceiver
+```
+
+Long-press the clock to step out of kiosk mode. To remove it completely: `adb shell dpm remove-active-admin com.shampoe.remote/.AdminReceiver`.
 
 ## Layout
 
