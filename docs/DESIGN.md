@@ -100,6 +100,7 @@ More ideas:
 
 - 2026-12-06: Keep Android rather than write a new OS. Start with stock Android in kiosk mode.
 - 2026-12-06: TV is a Fire TV Edition smart TV on Fire OS 7, so ADB should work. Subway times, Citi Bike docks, and a Wi-Fi QR code are wanted features.
+- 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed.
 
 ## Open decisions
 
