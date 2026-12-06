@@ -48,16 +48,16 @@ Three directions are drawn in the mockups. **A · Candy** is the chosen one. B a
 | Text | `#FFFFFF` |
 | Muted text | `#A9A3CC` |
 | Accent | `#FF4FA3` |
-| Power | `#FF3B5C` |
-| Subway gradient | `#FF4B5C` to `#FF8A3D` |
-| Citi Bike gradient | `#3B6CFF` to `#22D3EE` |
-| TV gradient | `#8B5CF6` to `#EC4899` |
-| Lights gradient | `#F59E0B` to `#EF4499` |
-| Wi-Fi gradient | `#10B981` to `#06B6D4` |
+| Power | `#E11D48` |
+| Subway gradient | `#E11D48` to `#C2410C` |
+| Citi Bike gradient | `#2563EB` to `#0E7490` |
+| TV gradient | `#7C3AED` to `#DB2777` |
+| Lights gradient | `#B45309` to `#DB2777` |
+| Wi-Fi gradient | `#047857` to `#0E7490` |
 | Night text | `#8A1F1F` on `#000000` |
 | Route bullet | MTA red `#EE352E`, white numeral, white ring on red tiles |
 
-Gradients run at 135 degrees (top left to bottom right). Tiles have a faint white circle in one corner for depth.
+Gradients run at 135 degrees (top left to bottom right). Every stop keeps white text at 4.5:1 or better. Tile labels are white at 90%. The mockups still use the original, brighter stops. Tiles have a faint white circle in one corner for depth.
 
 ### Type
 
@@ -105,8 +105,8 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 Apple's Human Interface Guidelines are for Apple platforms; Android's counterpart is Material Design 3. Most of the principles below hold on both. Nothing here is decided. Ordered by value for effort.
 
-1. **Contrast on gradient tiles.** White text on the light end of most gradients is below 3:1, the minimum even for large bold text (Apple asks for 4.5:1, 7:1 for small text). Worst: Citi Bike cyan `#22D3EE` 1.8:1, lights amber `#F59E0B` 2.2:1, subway orange `#FF8A3D` 2.4:1, Wi-Fi 2.4 to 2.5:1. The small "3 bikes · 5 docks" line is the hardest to read from the couch. Fix: darken the light stops (for example cyan to `#0891B2`), or keep the colors and add a soft dark scrim behind text. Muted text on the background is fine (7.9:1).
-2. **Labels for icon-only keys.** No `contentDescription` anywhere, so TalkBack and voice access read power, volume, D-pad, and the bulb as unlabeled buttons. One string each.
+1. **Contrast on gradient tiles.** Done. White text on the light end of most gradients is below 3:1, the minimum even for large bold text (Apple asks for 4.5:1, 7:1 for small text). Worst: Citi Bike cyan `#22D3EE` 1.8:1, lights amber `#F59E0B` 2.2:1, subway orange `#FF8A3D` 2.4:1, Wi-Fi 2.4 to 2.5:1. The small "3 bikes · 5 docks" line is the hardest to read from the couch. Fix: darken the light stops (for example cyan to `#0891B2`), or keep the colors and add a soft dark scrim behind text. Muted text on the background is fine (7.9:1).
+2. **Labels for icon-only keys.** Done. No `contentDescription` anywhere, so TalkBack and voice access read power, volume, D-pad, and the bulb as unlabeled buttons. One string each.
 3. **Show nothing wrong while loading.** The lights sheet shows live controls at defaults (off, 50%) for about 4 s until Govee answers. Show the last known state right away (cached), dimmed until confirmed, and block taps until then.
 4. **Say how old the data is.** Trains and bikes show "Offline" when a fetch fails, but old numbers look as fresh as new ones. Grey out pins and add "2 min ago" when data is over a minute stale.
 5. **Haptics with meaning.** Every touch is the same 70 ms buzz. Apple's advice is short, consistent haptics where each pattern means one thing. Keep the tap buzz; add a distinct double buzz when the TV is unreachable or a switch fails, and a longer one when the Spotify switch lands. The motor only has length, so patterns are timing.
@@ -115,6 +115,9 @@ Apple's Human Interface Guidelines are for Apple platforms; Android's counterpar
 8. **Progressive disclosure on lights (optional).** Ten swatches and nine scenes is a lot at once. Could show Match TV, brightness, four favorites, and "More". The current sheet works, so low priority.
 
 ## Decided
+
+- 2026-12-06: Gradient stops darkened so white text is 4.5:1 or better everywhere (was as low as 1.8:1 on Citi Bike cyan). Tile labels white at 90%, up from 78%.
+- 2026-12-06: Icon-only keys, color swatches, and the lights switch have TalkBack labels. The lights switch tap area grew to 56 dp.
 
 - 2026-12-06: Map won the A/B test. Home shows the map; the switch is gone. Tapping the subway card opens the full local/express tile in a sheet, and tapping a bike card opens both dock tiles.
 - 2026-12-06: A/B test on Home: a Tiles | Map switch (remembered across restarts). Map is a schematic of the blocks from Riverside to Amsterdam, 68th to 75th, drawn on the street grid, with home, the 72 St station (next 1 and next 2/3), and both bike docks (e-bikes, bikes, docks) pinned. Drawn in code: no map library, key, or tile server.

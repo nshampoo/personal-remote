@@ -57,6 +57,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
@@ -68,7 +71,13 @@ import kotlin.math.roundToInt
 // The system haptic (performHapticFeedback) never reached this phone's motor, and the motor has
 // no strength control, so we run it directly for a fixed time.
 @OptIn(ExperimentalFoundationApi::class)
-fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
+fun Modifier.press(
+    shape: Shape,
+    label: String? = null,
+    role: Role = Role.Button,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
     val vibrator = LocalContext.current.getSystemService(Vibrator::class.java)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
@@ -86,9 +95,11 @@ fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () 
         .combinedClickable(
             interactionSource = source,
             indication = null,
+            role = role,
             onLongClick = onLongClick,
             onClick = onClick,
         )
+        .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
 }
 
 private const val TAP_MILLIS = 70L
@@ -206,10 +217,11 @@ fun Key(
     modifier: Modifier,
     background: Brush = SolidColor(Surface2),
     shape: Shape = RoundedCornerShape(22.dp),
+    label: String? = null,
     onClick: () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    Box(modifier.press(shape, onClick = onClick).background(background), contentAlignment = Alignment.Center, content = content)
+    Box(modifier.press(shape, label, onClick = onClick).background(background), contentAlignment = Alignment.Center, content = content)
 }
 
 fun solid(color: Color) = SolidColor(color)

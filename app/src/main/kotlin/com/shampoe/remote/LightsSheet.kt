@@ -42,6 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shampoe.remote.core.Govee
 import com.shampoe.remote.core.GoveeColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import com.shampoe.remote.core.GoveeCommand
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -180,8 +185,16 @@ private fun TvGlow(color: Color?) {
 private fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
     val knob by animateDpAsState(if (on) 32.dp else 4.dp, label = "knob")
     val track by animateColorAsState(if (on) Accent else Surface2, label = "track")
-    Box(Modifier.size(64.dp, 36.dp).press(CircleShape) { onChange(!on) }.background(track)) {
-        Box(Modifier.offset(x = knob, y = 4.dp).size(28.dp).background(Color.White, CircleShape))
+    // 56 dp tall to tap, like every other control; the track inside is 36 dp.
+    Box(
+        Modifier.size(72.dp, 56.dp)
+            .press(CircleShape, "TV lights", Role.Switch) { onChange(!on) }
+            .semantics { toggleableState = ToggleableState(on) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(64.dp, 36.dp).background(track, CircleShape)) {
+            Box(Modifier.offset(x = knob, y = 4.dp).size(28.dp).background(Color.White, CircleShape))
+        }
     }
 }
 
@@ -190,7 +203,7 @@ private fun Swatch(c: GoveeColor, lit: Boolean, modifier: Modifier, onClick: () 
     val color = swatchColor(c)
     Box(
         modifier.aspectRatio(1f).border(3.dp, if (lit) color else Color.Transparent, CircleShape).padding(6.dp)
-            .press(CircleShape, onClick = onClick).background(color),
+            .press(CircleShape, c.label, onClick = onClick).semantics { selected = lit }.background(color),
     )
 }
 

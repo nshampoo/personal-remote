@@ -41,7 +41,7 @@ fun RemoteTab(actions: Actions) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Remote", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Key(Modifier.size(60.dp), solid(PowerRed), CircleShape, onClick = { key(TvKey.Power) }) { GlyphIcon(Glyph.Power, Ink) }
+            Key(Modifier.size(60.dp), solid(PowerRed), CircleShape, TvKey.Power.spoken, onClick = { key(TvKey.Power) }) { GlyphIcon(Glyph.Power, Ink) }
         }
         Row(
             Modifier.fillMaxWidth().press(RoundedCornerShape(22.dp), onClick = actions.lights).background(gradient(LightsColors))
@@ -61,7 +61,7 @@ fun RemoteTab(actions: Actions) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for ((glyph, k) in row) {
                         val play = k == TvKey.PlayPause
-                        Key(Modifier.weight(1f).height(58.dp), solid(if (play) Ink else Surface2), onClick = { key(k) }) {
+                        Key(Modifier.weight(1f).height(58.dp), solid(if (play) Ink else Surface2), label = k.spoken, onClick = { key(k) }) {
                             GlyphIcon(glyph, if (play) Bg else Ink)
                         }
                     }
@@ -70,11 +70,11 @@ fun RemoteTab(actions: Actions) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).height(62.dp).background(Surface2, CircleShape), verticalAlignment = Alignment.CenterVertically) {
-                Key(Modifier.weight(1f).fillMaxSize(), shape = CircleShape, onClick = { key(TvKey.VolumeDown) }) { GlyphIcon(Glyph.Minus, Ink) }
+                Key(Modifier.weight(1f).fillMaxSize(), shape = CircleShape, label = TvKey.VolumeDown.spoken, onClick = { key(TvKey.VolumeDown) }) { GlyphIcon(Glyph.Minus, Ink) }
                 Text("VOL", color = Muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Key(Modifier.weight(1f).fillMaxSize(), shape = CircleShape, onClick = { key(TvKey.VolumeUp) }) { GlyphIcon(Glyph.Plus, Ink) }
+                Key(Modifier.weight(1f).fillMaxSize(), shape = CircleShape, label = TvKey.VolumeUp.spoken, onClick = { key(TvKey.VolumeUp) }) { GlyphIcon(Glyph.Plus, Ink) }
             }
-            Key(Modifier.size(62.dp), shape = CircleShape, onClick = { key(TvKey.Mute) }) { GlyphIcon(Glyph.Mute, Ink) }
+            Key(Modifier.size(62.dp), shape = CircleShape, label = TvKey.Mute.spoken, onClick = { key(TvKey.Mute) }) { GlyphIcon(Glyph.Mute, Ink) }
         }
     }
 }
@@ -90,7 +90,7 @@ private fun DPad(key: (TvKey) -> Unit, modifier: Modifier) {
                 Triple(Glyph.Left, TvKey.Left, Alignment.CenterStart),
                 Triple(Glyph.Right, TvKey.Right, Alignment.CenterEnd),
             )) {
-                Key(Modifier.size(84.dp).align(align), solid(Color.Transparent), CircleShape, onClick = { key(k) }) {
+                Key(Modifier.size(84.dp).align(align), solid(Color.Transparent), CircleShape, k.spoken, onClick = { key(k) }) {
                     GlyphIcon(glyph, Muted, 30.dp)
                 }
             }
@@ -156,3 +156,23 @@ private fun AppGrid(apps: List<TvApp>, columns: Int, height: Int, actions: Actio
         }
     }
 }
+
+// What TalkBack reads for keys drawn as icons.
+val TvKey.spoken: String
+    get() = when (this) {
+        TvKey.Power -> "TV power"
+        TvKey.VolumeUp -> "Volume up"
+        TvKey.VolumeDown -> "Volume down"
+        TvKey.Mute -> "Mute"
+        TvKey.PlayPause -> "Play or pause"
+        TvKey.Home -> "TV home"
+        TvKey.Back -> "Back"
+        TvKey.Menu -> "Menu"
+        TvKey.Rewind -> "Rewind"
+        TvKey.FastForward -> "Fast forward"
+        TvKey.Up -> "Up"
+        TvKey.Down -> "Down"
+        TvKey.Left -> "Left"
+        TvKey.Right -> "Right"
+        TvKey.Select -> "OK"
+    }

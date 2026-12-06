@@ -60,10 +60,10 @@ fun HomeTab(data: HomeData, actions: Actions) {
         SpotifyTile(data.spotifyShown, data.spotifySwitching, actions.spotify)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val k = Modifier.weight(1f).height(64.dp)
-            Key(k, solid(PowerRed), onClick = { actions.key(TvKey.Power) }) { GlyphIcon(Glyph.Power, Ink) }
-            Key(k, onClick = { actions.key(TvKey.VolumeDown) }) { GlyphIcon(Glyph.Minus, Ink) }
-            Key(k, onClick = { actions.key(TvKey.VolumeUp) }) { GlyphIcon(Glyph.Plus, Ink) }
-            Key(k, gradient(LightsColors), onClick = actions.lights) { GlyphIcon(Glyph.Bulb, Ink) }
+            Key(k, solid(PowerRed), label = TvKey.Power.spoken, onClick = { actions.key(TvKey.Power) }) { GlyphIcon(Glyph.Power, Ink) }
+            Key(k, label = TvKey.VolumeDown.spoken, onClick = { actions.key(TvKey.VolumeDown) }) { GlyphIcon(Glyph.Minus, Ink) }
+            Key(k, label = TvKey.VolumeUp.spoken, onClick = { actions.key(TvKey.VolumeUp) }) { GlyphIcon(Glyph.Plus, Ink) }
+            Key(k, gradient(LightsColors), label = "TV lights", onClick = actions.lights) { GlyphIcon(Glyph.Bulb, Ink) }
         }
     }
 }
