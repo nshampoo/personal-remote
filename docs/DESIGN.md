@@ -81,6 +81,7 @@ Short term:
 - Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`.
 - TV app grid: every TV app as a tile on the phone, one tap to switch. The list comes from the TV over ADB (apps with a `LEANBACK_LAUNCHER` activity), favorites pinned first, the current app highlighted. Each tile can have a search action that opens search and hands off to the phone keyboard.
 - Now playing widget. First try `dumpsys media_session` over ADB, which could cover Netflix and YouTube as well as Spotify with no tokens. Fall back to the Spotify Web API.
+- Govee lights behind the TV: on/off, color, brightness, and a movie mode. Govee has a local LAN API (UDP, turned on per device in the Govee app, not every model supports it) and a cloud API with a free key. Prefer LAN if our model supports it.
 - Downtown 1/2/3 arrivals at 72 St.
 - Bikes, e-bikes, and open docks at the two nearby Citi Bike stations.
 - TV + Spotify switch: one button per person, plays their Spotify on the TV.
@@ -89,6 +90,7 @@ Short term:
 Long term:
 - NFC keychain tags: tap your tag on the remote to play your Spotify on the TV. Needs tags bought (cheap NTAG215 stickers).
 - Shared Apple calendar on the idle screen (see Open decisions).
+- Apartment buzzer: show when someone buzzes and buzz them in from the remote. Needs hardware wired to the intercom handset (for example a Ring Intercom or an ESP32 board), so it depends on the intercom model and the building.
 
 Not doing:
 - Guest jukebox page. Spotify Jams already cover guests adding songs.
@@ -123,6 +125,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - 2026-12-06: Phase 1 app built and installed on the phone. Subway decoding verified against the live feed. Phone still needs to join Wi-Fi.
 - 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed. About 20 streaming apps in all (Netflix, Hulu, Disney+, Max, Peacock, Paramount+, Apple TV, YouTube, Twitch, Tubi, MLB, NBA, NFL, Fubo, and others).
 - 2026-12-06: TV app grid on the remote is a short term feature.
+- 2026-12-06: Govee TV backlight is short term. Apartment buzzer is long term.
 
 ## Open decisions
 
@@ -131,4 +134,6 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 - Wi-Fi QR code: hand-write a QR encoder or add a library (zxing core).
 - How the phone app speaks ADB. The phone has no `adb` binary, so the app needs the ADB protocol (TCP plus RSA key auth): a Kotlin library such as `dadb` (a dependency to approve) or our own small implementation.
 - Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
+- Govee model, and whether it supports LAN control or needs the cloud API (a key stored outside git).
+- Buzzer: intercom model, and what hardware can safely connect to it.
 - Direct vs Hub, and whether an always-on box is worth buying.

@@ -1,6 +1,7 @@
 package com.shampoe.remote
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,11 +33,14 @@ import com.shampoe.remote.core.Alert
 import com.shampoe.remote.core.Arrival
 import com.shampoe.remote.core.Dock
 import com.shampoe.remote.core.Places
+import com.shampoe.remote.core.TvCommands
+import com.shampoe.remote.core.TvKey
 import com.shampoe.remote.core.minutesAway
 import com.shampoe.remote.core.plainAlertText
 import com.shampoe.remote.core.relevantAlerts
 import com.shampoe.remote.core.upcoming
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,12 +54,13 @@ private val AlertText = Color(0xFFFFD27A)
 private const val OFFLINE = "Can't reach the internet"
 
 @Composable
-fun RemoteScreen() {
+fun RemoteScreen(tv: TvController) {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var arrivals by remember { mutableStateOf<List<Arrival>?>(null) }
     var docks by remember { mutableStateOf<List<Dock>?>(null) }
     var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
     var subwayFailed by remember { mutableStateOf(false) }
+    var showWifi by remember { mutableStateOf(false) }
     var bikesFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -84,11 +90,55 @@ fun RemoteScreen() {
 
     Column(
         Modifier.fillMaxSize().background(Background).padding(horizontal = 24.dp, vertical = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Clock(nowMillis)
         Subway(arrivals, alerts, nowMillis / 1000, subwayFailed)
         Bikes(docks, bikesFailed)
+        TvPanel(tv, onWifi = { showWifi = true })
+    }
+    if (showWifi) WifiQrOverlay(onClose = { showWifi = false })
+}
+
+@Composable
+private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var error by remember { mutableStateOf<String?>(null) }
+    fun send(action: suspend () -> Unit) {
+        scope.launch {
+            error = runCatching { action() }.exceptionOrNull()?.let { "Can't reach the TV. If it shows a prompt, choose Always allow." }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionTitle("TV")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RemoteButton("Power", Modifier.weight(1f)) { send { tv.togglePower() } }
+            RemoteButton("Vol -", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.VolumeDown)) } }
+            RemoteButton("Vol +", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.VolumeUp)) } }
+            RemoteButton("Mute", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Mute)) } }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Places.TV_APPS.forEach { app ->
+                RemoteButton(app.label, Modifier.weight(1f)) { send { tv.run(TvCommands.launch(app)) } }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RemoteButton("Play/Pause", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.PlayPause)) } }
+            RemoteButton("Home", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Home)) } }
+            RemoteButton("Back", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Back)) } }
+            RemoteButton("Wi-Fi", Modifier.weight(1f), onClick = onWifi)
+        }
+        error?.let { Text(it, color = AlertText, fontSize = 15.sp) }
+    }
+}
+
+@Composable
+private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 
@@ -110,7 +160,7 @@ private fun SectionTitle(text: String) {
 private fun Subway(arrivals: List<Arrival>?, alerts: List<Alert>, nowSeconds: Long, failed: Boolean) {
     Column {
         SectionTitle(Places.SUBWAY_LABEL)
-        val next = arrivals?.let { upcoming(it, nowSeconds) }
+        val next = arrivals?.let { upcoming(it, nowSeconds, limit = 4) }
         Column(
             Modifier.fillMaxWidth().background(Card, RoundedCornerShape(20.dp)).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

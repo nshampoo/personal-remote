@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        setContent { RemoteScreen() }
+        val tv = TvController(filesDir)
+        setContent { RemoteScreen(tv) }
     }
 }
