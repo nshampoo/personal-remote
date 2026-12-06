@@ -68,27 +68,29 @@ Spotify on Fire TV: the Fire TV Spotify app is a Spotify Connect device logged i
 | What | Source | Details |
 | --- | --- | --- |
 | Subway | MTA GTFS-realtime, `https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs` (1-7 lines) | Free, no key. Protobuf. Stop `123S` is 72 St, downtown, served by the 1/2/3. |
+| Subway alerts | MTA alerts feed, `https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fsubway-alerts.json` | Free, no key, JSON (also offered as protobuf). Filter by route `1`/`2`/`3`, active period, and stops near us. A test pull had 29 alerts touching the 1/2/3, most of them in Brooklyn, so filtering matters. |
 | Citi Bike | GBFS, `https://gbfs.citibikenyc.com/gbfs/en/station_status.json` | Free, no key, JSON. Riverside Dr & W 72 St: `66dd4d70-0aca-11e7-82f6-3863bb44ef7c`. W 70 St & Amsterdam Ave (closest to 71st and Amsterdam): `66dd52c8-0aca-11e7-82f6-3863bb44ef7c`. |
 
 ## Feature ideas
 
-Wanted:
-- TV + Spotify switch: one button per person, plays their Spotify on the TV.
-- AC units: on/off, temperature, mode.
+Short term:
+- 1/2/3 service alerts: a small notice on the subway panel when something affects our trains.
+- Guest Wi-Fi QR code button.
+- Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`.
+- Now playing widget. First try `dumpsys media_session` over ADB, which could cover Netflix and YouTube as well as Spotify with no tokens. Fall back to the Spotify Web API.
 - Downtown 1/2/3 arrivals at 72 St.
 - Bikes, e-bikes, and open docks at the two nearby Citi Bike stations.
-- Guest Wi-Fi QR code.
+- TV + Spotify switch: one button per person, plays their Spotify on the TV.
+- AC units: on/off, temperature, mode.
 
-More ideas:
-- Scenes: "Movie night" (TV on, lights dim, AC to 70), "Leaving" (everything off), "Bedtime".
-- Lights and smart plugs (Hue, Kasa, Govee).
-- Now playing screen with album art and play/pause/skip, whoever's account it is.
-- Volume knob: use the phone's physical volume buttons for TV volume.
-- Idle screen: clock and weather around the subway and Citi Bike panels.
-- Kitchen timers and a shared grocery list.
-- Wake-on-LAN for a PC, or run a Shortcut on the Mac.
-- Doorbell or camera view.
-- Night mode: screen dims and goes red after a set hour.
+Long term:
+- NFC keychain tags: tap your tag on the remote to play your Spotify on the TV. Needs tags bought (cheap NTAG215 stickers).
+- Shared Apple calendar on the idle screen (see Open decisions).
+
+Not doing:
+- Guest jukebox page. Spotify Jams already cover guests adding songs.
+
+Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, idle clock and weather, leave-now countdown, rain warning, TV sleep timer, pick-up-for-remote-mode, light-sensor night mode, kitchen timers, Mac Shortcuts, doorbell view.
 
 ## Known risks
 
@@ -100,8 +102,8 @@ More ideas:
 
 0. Gather facts: phone, TV, AC models (phone and TV done). Test Spotify device switching by hand.
 1. Kiosk app skeleton on the phone: boots into our app, big buttons, screen always on.
-2. Info panels: subway arrivals, Citi Bike docks, Wi-Fi QR. All read-only public data, no device control, a good first win.
-3. Fire TV over ADB: power, inputs, launch Spotify.
+2. Info panels: subway arrivals and alerts, Citi Bike docks, Wi-Fi QR. All read-only public data, no device control, a good first win.
+3. Fire TV over ADB: power, inputs, launch Spotify, type from phone, now playing.
 4. Spotify per-person buttons.
 5. AC control (IR or bridge).
 6. Scenes, idle screen, polish. Revisit hub vs direct.
@@ -113,6 +115,7 @@ More ideas:
 - 2026-12-06: Phone is a Galaxy A05s on Android 15. Stock Android kiosk, no custom ROM.
 - 2026-12-06: Subway is 72 St 1/2/3 downtown. Citi Bike stations are Riverside Dr & W 72 St and W 70 St & Amsterdam Ave.
 - 2026-12-06: TV wakes and sleeps over ADB from standby.
+- 2026-12-06: Short term features: 1/2/3 alerts, Wi-Fi QR, type on TV from phone, now playing. NFC tags long term. No guest jukebox, Spotify Jams cover it.
 - 2026-12-06: ADB over Wi-Fi confirmed from the Mac (device AFTTIFF43, Android 9). Volume key events work. Spotify (`com.spotify.tv.android`), Netflix, Hulu, and YouTube are installed.
 
 ## Open decisions
@@ -121,4 +124,6 @@ More ideas:
 - Protobuf library vs hand-written decoder for the MTA feed.
 - AC units: brand, window vs mini-split, any Wi-Fi.
 - Stack approval: Kotlin + Compose native app.
+- How the phone app speaks ADB. The phone has no `adb` binary, so the app needs the ADB protocol (TCP plus RSA key auth): a Kotlin library such as `dadb` (a dependency to approve) or our own small implementation.
+- Shared Apple calendar: a public iCloud calendar link (read-only `.ics`, URL kept out of git) or CalDAV with an app-specific password. Recurring events (RRULE) are the hard part of parsing `.ics` by hand.
 - Direct vs Hub, and whether an always-on box is worth buying.
