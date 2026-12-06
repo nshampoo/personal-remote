@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,8 +72,11 @@ fun Modifier.press(shape: Shape, onLongClick: (() -> Unit)? = null, onClick: () 
     val vibrator = LocalContext.current.getSystemService(Vibrator::class.java)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    LaunchedEffect(pressed) {
-        if (pressed) vibrator?.vibrate(VibrationEffect.createOneShot(TAP_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE))
+    // Watch press events, not `pressed`: a quick tap flips it on and off within one frame.
+    LaunchedEffect(source) {
+        source.interactions.collect {
+            if (it is PressInteraction.Press) vibrator?.vibrate(VibrationEffect.createOneShot(TAP_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE))
+        }
     }
     clip(shape)
         .drawWithContent {
