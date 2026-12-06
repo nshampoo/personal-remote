@@ -96,16 +96,19 @@ fun RemoteScreen(tv: TvController) {
             .padding(horizontal = 20.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Clock(nowMillis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Clock(nowMillis, Modifier.weight(1f))
+            RemoteButton("Wi-Fi", Modifier.width(110.dp)) { showWifi = true }
+        }
         Subway(arrivals, alerts, nowMillis / 1000, subwayFailed)
         Bikes(docks, bikesFailed)
-        TvPanel(tv, onWifi = { showWifi = true })
+        TvPanel(tv)
     }
     if (showWifi) WifiQrOverlay(onClose = { showWifi = false })
 }
 
 @Composable
-private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
+private fun TvPanel(tv: TvController) {
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
     fun send(action: suspend () -> Unit) {
@@ -121,16 +124,17 @@ private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
             RemoteButton("Vol +", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.VolumeUp)) } }
             RemoteButton("Mute", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Mute)) } }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Places.TV_APPS.forEach { app ->
-                RemoteButton(app.label, Modifier.weight(1f)) { send { tv.run(TvCommands.launch(app)) } }
+        Places.TV_APPS.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { app ->
+                    RemoteButton(app.label, Modifier.weight(1f)) { send { tv.run(TvCommands.launch(app)) } }
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RemoteButton("Play", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.PlayPause)) } }
             RemoteButton("Home", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Home)) } }
             RemoteButton("Back", Modifier.weight(1f)) { send { tv.run(TvCommands.key(TvKey.Back)) } }
-            RemoteButton("Wi-Fi", Modifier.weight(1f), onClick = onWifi)
         }
         error?.let { Text(it, color = AlertText, fontSize = 15.sp) }
     }
@@ -139,7 +143,7 @@ private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
 @Composable
 private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 16.dp),
+        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -147,9 +151,9 @@ private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit)
 }
 
 @Composable
-private fun Clock(nowMillis: Long) {
+private fun Clock(nowMillis: Long, modifier: Modifier) {
     val date = Date(nowMillis)
-    Row(verticalAlignment = Alignment.Bottom) {
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
         Text(SimpleDateFormat("h:mm", Locale.US).format(date), color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
         Spacer(Modifier.width(16.dp))
         Text(SimpleDateFormat("EEE, MMM d", Locale.US).format(date), color = Dim, fontSize = 20.sp, modifier = Modifier.padding(bottom = 12.dp))

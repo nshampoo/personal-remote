@@ -15,6 +15,8 @@ object Places {
         TvApp("Spotify", "com.spotify.tv.android/.SpotifyTVActivity"),
         TvApp("Netflix", "com.netflix.ninja/.MainActivity"),
         TvApp("YouTube", "com.amazon.firetv.youtube/dev.cobalt.app.MainActivity"),
+        TvApp("YouTube TV", "com.amazon.firetv.youtube.tv/dev.cobalt.app.MainActivity"),
+        TvApp("Prime Video", "com.amazon.firebat/com.amazon.pyrocore.IgnitionActivity"),
         TvApp("Hulu", "com.hulu.plus/.SplashActivity"),
     )
 
