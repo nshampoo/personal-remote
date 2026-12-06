@@ -195,9 +195,9 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
     <div class="key t-lights" style="height:64px;color:var(--tile-text)"><svg class="i"><use href="#bulb"/></svg></div>
   </div>
 </div>
-<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div></nav>
 </div>
-<figcaption><b>1. Home</b>Each kind of thing has its own color: subway warm red, bikes blue, music purple, lights amber. The next train is the biggest thing on screen so it reads from across the room. Quick TV keys sit just above the tab bar.</figcaption>
+<figcaption><b>1. Home</b>Each kind of thing has its own color: subway warm red, bikes blue, music purple, lights amber. The next train is the biggest thing on screen so it reads from across the room. Quick TV keys sit just above the tab bar. The bulb key opens the TV lights sheet.</figcaption>
 </figure>
 
 <!-- 2. Alerts -->
@@ -263,9 +263,9 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
     <div class="key round" style="width:62px;height:62px"><svg class="i"><use href="#mute"/></svg></div>
   </div>
 </div>
-<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div class="on"><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div class="on"><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div></nav>
 </div>
-<figcaption><b>3. Remote</b>A big D-pad ring in the TV color with a solid OK button. "Type on TV" is a first-class button, not hidden. The current TV app shows under the title.</figcaption>
+<figcaption><b>3. Remote</b>A big D-pad ring in the TV color with a solid OK button. "Type on TV" is a first-class button, not hidden. The current TV app shows under the title. Lights sits next to Type on TV and opens the lights sheet.</figcaption>
 </figure>
 
 <!-- 4. Apps -->
@@ -275,7 +275,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
   <div class="tile t-tv" style="padding:16px 18px;border-radius:22px;display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600"><svg class="i"><use href="#search"/></svg>Search everything on TV</div>
   <div id="apps" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px"></div>
 </div>
-<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div class="on"><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div class="on"><svg class="i"><use href="#grid"/></svg>Apps</div></nav>
 </div>
 <figcaption><b>4. Apps</b>Every TV app as a colored tile in its brand color, with a lettermark instead of the real logo. Favorites first. The open app gets a ring and an "On TV" tag. Long-press a tile to search inside that app.</figcaption>
 </figure>
@@ -316,7 +316,7 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
     <div class="chip" style="background:var(--surface);padding:10px 16px;opacity:.7"><span class="round" style="width:22px;height:22px;background:#38bdf8;display:inline-block"></span>Person 2</div>
   </div>
 </div>
-<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
+<nav class="nav"><div class="on"><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div></nav>
 </div>
 <figcaption><b>6. Now playing</b>Opens from the home tile. The background takes its color from the album art, so it changes with every song. The person chips at the bottom are the per-person Spotify switch for later.</figcaption>
 </figure>
@@ -337,42 +337,49 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 <figure>
 <div class="phone"><div class="screen" style="gap:18px">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <div><div style="font-size:28px;font-weight:700">Lights</div><div class="muted" style="font-size:15px">Govee behind the TV</div></div>
+    <div><div style="font-size:28px;font-weight:700">Remote</div><div class="muted" style="font-size:15px">Netflix is open</div></div>
+    <div class="key round" style="width:60px;height:60px;background:#ff3b5c;color:#fff"><svg class="i"><use href="#power"/></svg></div>
+  </div>
+  <div class="tile t-tv" style="height:56px;border-radius:22px"></div>
+  <div style="align-self:center;width:270px;height:270px;border-radius:50%;background:var(--surface)"></div>
+</div>
+<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div class="on"><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div></nav>
+<div class="scrim"></div>
+<div class="sheet" style="display:flex;flex-direction:column;gap:18px">
+  <div class="grabber" style="margin-bottom:0"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="t-lights" style="width:48px;height:48px;border-radius:16px;background:var(--lights);display:grid;place-items:center;color:var(--tile-text);border:1.5px solid var(--tile-border);box-shadow:var(--glow)"><svg class="i"><use href="#bulb"/></svg></div>
+      <div><div style="font-size:24px;font-weight:700">TV lights</div><div class="muted" style="font-size:14px">Behind the TV</div></div>
+    </div>
     <div style="width:64px;height:36px;border-radius:18px;background:var(--accent);position:relative"><div style="position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff"></div></div>
   </div>
-  <div style="height:190px;border-radius:28px;background:var(--surface);display:grid;place-items:center;position:relative;overflow:hidden">
-    <div style="position:absolute;width:260px;height:150px;border-radius:30px;background:#ff4fa3;filter:blur(40px);opacity:.85"></div>
-    <div style="position:relative;width:220px;height:124px;border-radius:10px;background:#0b0b10;border:3px solid #24242c"></div>
+  <div style="height:120px;border-radius:24px;background:var(--surface);display:grid;place-items:center;position:relative;overflow:hidden">
+    <div style="position:absolute;width:200px;height:90px;border-radius:24px;background:#ff4fa3;filter:blur(30px);opacity:.85"></div>
+    <div style="position:relative;width:150px;height:84px;border-radius:8px;background:#0b0b10;border:3px solid #24242c"></div>
   </div>
-  <div>
-    <div class="muted" style="font-size:15px;font-weight:600;margin-bottom:10px">Color</div>
-    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">
-      <div class="round" style="aspect-ratio:1;background:#ff4fa3;box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff4fa3"></div>
-      <div class="round" style="aspect-ratio:1;background:#ff3b3b"></div>
-      <div class="round" style="aspect-ratio:1;background:#ff9f1c"></div>
-      <div class="round" style="aspect-ratio:1;background:#ffe066"></div>
-      <div class="round" style="aspect-ratio:1;background:#2ee59d"></div>
-      <div class="round" style="aspect-ratio:1;background:#3ec5ff"></div>
-      <div class="round" style="aspect-ratio:1;background:#4361ee"></div>
-      <div class="round" style="aspect-ratio:1;background:#8b5cf6"></div>
-      <div class="round" style="aspect-ratio:1;background:#ffffff;border:1px solid var(--surface2)"></div>
-      <div class="round" style="aspect-ratio:1;background:#ffd6a5"></div>
-      <div class="round" style="aspect-ratio:1;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div>
-      <div class="round" style="aspect-ratio:1;background:var(--surface2);display:grid;place-items:center;color:var(--muted)"><svg class="i"><use href="#plus"/></svg></div>
-    </div>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">
+    <div class="round" style="aspect-ratio:1;background:#ff4fa3;box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff4fa3"></div>
+    <div class="round" style="aspect-ratio:1;background:#ff3b3b"></div>
+    <div class="round" style="aspect-ratio:1;background:#ff9f1c"></div>
+    <div class="round" style="aspect-ratio:1;background:#ffe066"></div>
+    <div class="round" style="aspect-ratio:1;background:#2ee59d"></div>
+    <div class="round" style="aspect-ratio:1;background:#3ec5ff"></div>
+    <div class="round" style="aspect-ratio:1;background:#4361ee"></div>
+    <div class="round" style="aspect-ratio:1;background:#8b5cf6"></div>
+    <div class="round" style="aspect-ratio:1;background:#ffffff;border:1px solid var(--surface2)"></div>
+    <div class="round" style="aspect-ratio:1;background:#ffd6a5"></div>
+    <div class="round" style="aspect-ratio:1;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></div>
+    <div class="round" style="aspect-ratio:1;background:var(--surface2);display:grid;place-items:center;color:var(--muted)"><svg class="i"><use href="#plus"/></svg></div>
   </div>
-  <div>
-    <div class="muted" style="font-size:15px;font-weight:600;margin-bottom:10px">Brightness</div>
-    <div style="height:56px;border-radius:28px;background:var(--surface);overflow:hidden"><div style="width:65%;height:100%;border-radius:28px;background:var(--lights)" class="t-lights"></div></div>
-  </div>
+  <div style="height:56px;border-radius:28px;background:var(--surface);overflow:hidden;position:relative"><div style="width:65%;height:100%;border-radius:28px;background:var(--lights)" class="t-lights"></div><div style="position:absolute;left:20px;top:0;bottom:0;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--tile-text)"><svg class="i" style="width:20px;height:20px"><use href="#bulb"/></svg>65%</div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <div class="tile t-tv" style="padding:14px;border-radius:20px;font-weight:600">Movie<div style="font-size:13px;color:var(--tile-muted);font-weight:400">Dim purple</div></div>
     <div class="tile t-lights" style="padding:14px;border-radius:20px;font-weight:600">Warm<div style="font-size:13px;color:var(--tile-muted);font-weight:400">Soft white</div></div>
   </div>
 </div>
-<nav class="nav"><div><svg class="i"><use href="#home"/></svg>Home</div><div><svg class="i"><use href="#tv"/></svg>Remote</div><div><svg class="i"><use href="#grid"/></svg>Apps</div><div class="on"><svg class="i"><use href="#bulb"/></svg>Lights</div></nav>
 </div>
-<figcaption><b>8. Lights</b>A little TV picture glows in the chosen color, so you see the effect before looking up. Swatches, a fat brightness slider, and one-tap scenes.</figcaption>
+<figcaption><b>8. TV lights</b>Not a tab: a sheet that slides up from the Lights button on the Remote (or the bulb key on Home), so the lights feel like part of the TV. The little TV glows in the chosen color. Swatches, brightness, and two scenes.</figcaption>
 </figure>
 
 <!-- 9. Night -->

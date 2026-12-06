@@ -16,18 +16,18 @@ Mockups: [ux/mockups.html](ux/mockups.html). Open it in a browser and use the sw
 
 ## Navigation
 
-A bottom tab bar with four tabs: Home, Remote, Apps, Lights. Everything else is a sheet or full-screen overlay that closes with a tap outside, a swipe down, or back.
+A bottom tab bar with three tabs: Home, Remote, Apps. Everything else is a sheet or full-screen overlay that closes with a tap outside, a swipe down, or back.
 
 | Screen | Opens from | Notes |
 | --- | --- | --- |
 | Home | Default, and after 60 s idle on any tab | Clock, Wi-Fi button, subway, Citi Bike, now playing, quick TV keys |
 | Alerts | Alert chip on the subway tile | Bottom sheet over dimmed Home |
-| Remote | Tab | D-pad, power, back/home/menu, media, volume, Type on TV, Lights |
+| Remote | Tab | D-pad, power, back/home/menu, media, volume, Type on TV, Lights button |
 | Apps | Tab | Search bar on top, then all TV apps as brand-colored tiles |
 | Type on TV | Remote, Apps search bar, long-press an app | Phone keyboard, big mirrored text field, Clear and Search |
 | Now playing | Home tile | Full screen, background tinted from album art |
 | Wi-Fi | Home button | Full screen green, QR on white |
-| Lights | Tab, or Lights buttons | Glowing TV preview, swatches, brightness, scenes |
+| TV lights | Lights button on Remote, bulb key on Home | Bottom sheet over Remote. Glowing TV preview, on/off, swatches, brightness, scenes |
 | Night | Automatic when the room is dark | Dim red clock and next train, tap to wake |
 
 ## Themes
@@ -103,7 +103,8 @@ Outfit (Google Fonts, OFL license), bundled as font files in `res/font`. Falls b
 
 ## Decided
 
-- 2026-12-06: Bottom tab bar with Home, Remote, Apps, Lights. Overlays for alerts, Wi-Fi, now playing, typing.
+- 2026-12-06: Bottom tab bar with Home, Remote, Apps. Overlays for alerts, Wi-Fi, now playing, typing, and TV lights.
+- 2026-12-06: Lights are a button on the Remote, not a tab. There is one set (behind the TV), so they belong with the TV. Revisit if more lights are added.
 - 2026-12-06: Each category has one color across the app.
 - 2026-12-06: Theme is A · Candy.
 
