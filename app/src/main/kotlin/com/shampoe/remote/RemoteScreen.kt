@@ -45,6 +45,7 @@ import com.shampoe.remote.core.TvCommands
 import com.shampoe.remote.core.TvKey
 import com.shampoe.remote.core.relevantAlerts
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 private const val SPOTIFY_FAILED = "Couldn't switch Spotify. Try again."
@@ -81,7 +82,7 @@ class Actions(
 )
 
 @Composable
-fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
+fun RemoteScreen(tv: TvController, volumeKeys: Flow<TvKey>, onClockLongPress: () -> Unit) {
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var arrivals by remember { mutableStateOf<List<Arrival>?>(null) }
     var docks by remember { mutableStateOf<List<Dock>?>(null) }
@@ -140,6 +141,9 @@ fun RemoteScreen(tv: TvController, onClockLongPress: () -> Unit) {
         scope.launch {
             runCatching { action() }.onFailure { message = TV_UNREACHABLE }
         }
+    }
+    LaunchedEffect(Unit) {
+        volumeKeys.collect { k -> runCatching { tv.key(k) }.onFailure { message = TV_UNREACHABLE } }
     }
     val goveeClient = remember { GoveeClient() }
 

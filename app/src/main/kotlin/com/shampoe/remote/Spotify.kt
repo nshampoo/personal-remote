@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import com.shampoe.remote.core.Places
 import com.shampoe.remote.core.SpotifySwitch
 import com.shampoe.remote.core.SpotifyUser
+import com.shampoe.remote.core.TvKey
 import kotlinx.coroutines.delay
 import java.io.File
 
@@ -13,7 +14,7 @@ import java.io.File
 suspend fun switchSpotify(tv: TvController, wanted: SpotifyUser, cacheDir: File) {
     tv.run("am force-stop ${Places.SPOTIFY_PACKAGE}; am start -n ${Places.SPOTIFY_PACKAGE}/.SpotifyTVActivity")
     delay(10_000)
-    for (k in SpotifySwitch.TO_PICKER) tv.key(k)
+    pressSlowly(tv, SpotifySwitch.TO_PICKER)
     delay(2_000)
     val shot = File(cacheDir, "tv.png")
     tv.screenshot(shot)
@@ -21,7 +22,15 @@ suspend fun switchSpotify(tv: TvController, wanted: SpotifyUser, cacheDir: File)
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     val current = SpotifySwitch.currentUser(bitmap.width, bitmap.height, pixels) ?: error("Picker not found")
-    for (k in SpotifySwitch.pickKeys(current, wanted)) tv.key(k)
+    pressSlowly(tv, SpotifySwitch.pickKeys(current, wanted))
+}
+
+// Spotify's UI is a web view; keep the gap between presses the old `sendevent` path had.
+private suspend fun pressSlowly(tv: TvController, keys: List<TvKey>) {
+    for (k in keys) {
+        tv.key(k)
+        delay(400)
+    }
 }
 
 // Remembers who we last switched to and when, across app restarts.

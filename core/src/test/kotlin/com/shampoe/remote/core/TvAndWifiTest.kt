@@ -5,11 +5,20 @@ import kotlin.test.assertEquals
 
 class TvAndWifiTest {
     @Test
-    fun keySendsDownAndUpWithSyncs() {
-        assertEquals(
-            "sendevent /dev/x 1 115 1; sendevent /dev/x 0 0 0; sendevent /dev/x 1 115 0; sendevent /dev/x 0 0 0",
-            TvCommands.key(TvKey.VolumeUp, "/dev/x"),
-        )
+    fun keyWritesDownSyncUpSync() {
+        val zero = "\\000".repeat(8)
+        val sync = zero + "\\000".repeat(8)
+        val down = zero + "\\001\\000\\140\\000\\001\\000\\000\\000"
+        val up = zero + "\\001\\000\\140\\000\\000\\000\\000\\000"
+        assertEquals("printf '$down$sync$up$sync' > /dev/x", TvCommands.key(TvKey.Select, "/dev/x"))
+    }
+
+    @Test
+    fun volumeKeysPressFiveTimes() {
+        val one = TvCommands.key(TvKey.Mute, "/dev/x").removePrefix("printf '").removeSuffix("' > /dev/x")
+        val five = TvCommands.key(TvKey.VolumeUp, "/dev/x").removePrefix("printf '").removeSuffix("' > /dev/x")
+        assertEquals(5 * one.length, five.length)
+        assertEquals(64 * 5 * 4, five.length)
     }
 
     @Test

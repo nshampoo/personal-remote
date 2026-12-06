@@ -99,7 +99,7 @@ The Govee button opens a panel: On/Off, Match TV, a brightness slider in 10% ste
 
 ## Feature ideas
 
-Done: downtown 1/2/3 arrivals at 72 St, 1/2/3 service alerts, Citi Bike docks at the two nearby stations, guest Wi-Fi QR, TV remote and power, TV app grid (favorites first), Spotify per-person switch, Govee TV lights.
+Done: downtown 1/2/3 arrivals at 72 St, 1/2/3 service alerts, Citi Bike docks at the two nearby stations, guest Wi-Fi QR, TV remote and power, TV volume in steps of 5 (on screen and the phone's volume buttons), TV app grid (favorites first), Spotify per-person switch, Govee TV lights.
 
 Short term:
 - Type on the TV from the phone: when a search box is focused on the TV, type it on the phone and send it with `adb shell input text`. App tiles could get a search action that opens search and hands off to the phone keyboard.
@@ -115,7 +115,7 @@ Long term:
 Not doing:
 - Guest jukebox page. Spotify Jams already cover guests adding songs.
 
-Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, idle clock and weather, leave-now countdown, rain warning, TV sleep timer, pick-up-for-remote-mode, light-sensor night mode, kitchen timers, Mac Shortcuts, doorbell view.
+Parked ideas: scenes, lights and plugs, idle clock and weather, leave-now countdown, rain warning, TV sleep timer, pick-up-for-remote-mode, light-sensor night mode, kitchen timers, Mac Shortcuts, doorbell view.
 
 ## Known risks
 
@@ -134,6 +134,7 @@ Parked ideas: scenes, lights and plugs, physical volume buttons for TV volume, i
 
 ## Decided
 
+- 2026-12-06: TV keys are written as raw input events in one `printf` to the remote's input device, replacing `sendevent` (one process per event). A press takes about 0.1 s instead of 0.45 s. Volume keys send 5 presses (the TV's volume is 0 to 100, 1 per press), so +5 takes 0.1 s instead of 1.8 s. The phone's volume buttons control TV volume while the app is in front. Spotify picker keys keep a 0.4 s gap, since its UI is a web view.
 - 2026-12-06: TV app list is hard-coded from the TV's LEANBACK_LAUNCHER activities (22 apps, system ones like AirPlay left out) rather than read live over ADB. It rarely changes, and favorites and brand colors are picked by hand anyway.
 - 2026-12-06: App restyled to the Candy design in docs/UX.md. Tokens in `Theme.kt`, shared tiles, keys, and sheets in `Ui.kt`.
 - 2026-12-06: Match TV button recalls a Govee snapshot of camera mode, since the API's DreamView switch fails on the H6199.
