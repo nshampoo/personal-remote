@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -89,8 +92,9 @@ fun RemoteScreen(tv: TvController) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Background).padding(horizontal = 24.dp, vertical = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        Modifier.fillMaxSize().background(Background).verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Clock(nowMillis)
         Subway(arrivals, alerts, nowMillis / 1000, subwayFailed)
@@ -135,7 +139,7 @@ private fun TvPanel(tv: TvController, onWifi: () -> Unit) {
 @Composable
 private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 18.dp),
+        modifier.background(Card, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -145,9 +149,10 @@ private fun RemoteButton(label: String, modifier: Modifier, onClick: () -> Unit)
 @Composable
 private fun Clock(nowMillis: Long) {
     val date = Date(nowMillis)
-    Column {
-        Text(SimpleDateFormat("h:mm", Locale.US).format(date), color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Light)
-        Text(SimpleDateFormat("EEEE, MMMM d", Locale.US).format(date), color = Dim, fontSize = 20.sp)
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(SimpleDateFormat("h:mm", Locale.US).format(date), color = Color.White, fontSize = 60.sp, fontWeight = FontWeight.Light)
+        Spacer(Modifier.width(16.dp))
+        Text(SimpleDateFormat("EEE, MMM d", Locale.US).format(date), color = Dim, fontSize = 20.sp, modifier = Modifier.padding(bottom = 12.dp))
     }
 }
 
@@ -161,37 +166,41 @@ private fun Subway(arrivals: List<Arrival>?, alerts: List<Alert>, nowSeconds: Lo
     Column {
         SectionTitle(Places.SUBWAY_LABEL)
         val next = arrivals?.let { upcoming(it, nowSeconds, limit = 4) }
-        Column(
-            Modifier.fillMaxWidth().background(Card, RoundedCornerShape(20.dp)).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
+        Row(Modifier.fillMaxWidth().background(Card, RoundedCornerShape(20.dp)).padding(vertical = 16.dp, horizontal = 8.dp)) {
             when {
-                next == null -> Text(if (failed) OFFLINE else "Loading", color = Dim, fontSize = 22.sp)
-                next.isEmpty() -> Text("No trains right now", color = Dim, fontSize = 22.sp)
-                else -> next.forEach { ArrivalRow(it, minutesAway(it, nowSeconds)) }
+                next == null -> Text(if (failed) OFFLINE else "Loading", color = Dim, fontSize = 20.sp, modifier = Modifier.padding(start = 12.dp))
+                next.isEmpty() -> Text("No trains right now", color = Dim, fontSize = 20.sp, modifier = Modifier.padding(start = 12.dp))
+                else -> next.forEach { ArrivalCell(it, minutesAway(it, nowSeconds), Modifier.weight(1f)) }
             }
         }
         val ours = relevantAlerts(alerts, nowSeconds, Places.SUBWAY_ROUTES, Places.SUBWAY_STATION, "downtown", "uptown")
-        ours.forEach { AlertCard(it) }
-    }
-}
-
-@Composable
-private fun AlertCard(alert: Alert) {
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp).background(AlertBg, RoundedCornerShape(16.dp)).padding(16.dp)) {
-        if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Text(plainAlertText(alert.text), color = Color.White, fontSize = 18.sp)
-    }
-}
-
-@Composable
-private fun ArrivalRow(arrival: Arrival, minutes: Long) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).background(Red123, CircleShape), contentAlignment = Alignment.Center) {
-            Text(arrival.route, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        if (ours.isNotEmpty()) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = 10.dp).background(AlertBg, RoundedCornerShape(16.dp)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ours.take(3).forEach { AlertLine(it) }
+            }
         }
-        Spacer(Modifier.width(16.dp))
-        Text(if (minutes == 0L) "Now" else "$minutes min", color = Color.White, fontSize = 28.sp)
+    }
+}
+
+@Composable
+private fun AlertLine(alert: Alert) {
+    Column {
+        if (alert.type.isNotEmpty()) Text(alert.type, color = AlertText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(plainAlertText(alert.text), color = Color.White, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun ArrivalCell(arrival: Arrival, minutes: Long, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(42.dp).background(Red123, CircleShape), contentAlignment = Alignment.Center) {
+            Text(arrival.route, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.size(6.dp))
+        Text(if (minutes == 0L) "Now" else "$minutes min", color = Color.White, fontSize = 22.sp)
     }
 }
 
@@ -203,7 +212,7 @@ private fun Bikes(docks: List<Dock>?, failed: Boolean) {
             Text(if (failed) OFFLINE else "Loading", color = Dim, fontSize = 22.sp)
             return
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             docks.forEach { DockCard(it, Modifier.weight(1f)) }
         }
     }
@@ -211,24 +220,25 @@ private fun Bikes(docks: List<Dock>?, failed: Boolean) {
 
 @Composable
 private fun DockCard(dock: Dock, modifier: Modifier) {
-    Column(modifier.background(Card, RoundedCornerShape(20.dp)).padding(18.dp)) {
-        Text(dock.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.size(10.dp))
+    Column(modifier.background(Card, RoundedCornerShape(20.dp)).padding(14.dp)) {
+        Text(dock.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.size(8.dp))
         if (!dock.open) {
-            Text("Closed", color = Dim, fontSize = 20.sp)
+            Text("Closed", color = Dim, fontSize = 18.sp)
             return@Column
         }
-        Count(dock.classic, "bikes")
-        Count(dock.ebikes, "e-bikes")
-        Count(dock.openDocks, "docks")
+        Row {
+            Count(dock.classic, "bikes", Modifier.weight(1f))
+            Count(dock.ebikes, "e-bikes", Modifier.weight(1f))
+            Count(dock.openDocks, "docks", Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-private fun Count(n: Int, label: String) {
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text("$n", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = Dim, fontSize = 16.sp, modifier = Modifier.padding(bottom = 5.dp))
+private fun Count(n: Int, label: String, modifier: Modifier) {
+    Column(modifier) {
+        Text("$n", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = Dim, fontSize = 13.sp)
     }
 }
